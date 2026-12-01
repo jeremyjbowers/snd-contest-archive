@@ -11,6 +11,13 @@
 # The app must use defaultdb / doadmin, where that copy was loaded.
 name: snd-archives-webapp-production
 region: nyc
+
+# archive.snd.org is the primary hostname. Zone is omitted so DigitalOcean
+# does not adopt snd.org. DNS stays at Bluehost.
+domains:
+  - domain: archive.snd.org
+    type: PRIMARY
+
 alerts:
   - rule: DEPLOYMENT_FAILED
 
