@@ -38,17 +38,19 @@
 		stores today. Source columns are the cells those fields are mapped from, including category and
 		topic. {number.format(data.entries)} winning entries, read from the contest sheets on {readOn}.
 	</p>
-	<p class="catalog">
-		{#if data.catalog.kind === 'csv'}
-			This server is on the mock CSV{#if data.catalog.entries != null}
-				, {number.format(data.catalog.entries)} sample entries{/if}. The lists below are the contest
-			sheets, not that sample.
-		{:else}
-			This server’s catalog is {data.catalog.kind}{#if data.catalog.entries != null}
-				, {number.format(data.catalog.entries)} entries{/if}. The lists below are the sheet
-			vocabulary those entries were mapped from.
-		{/if}
-	</p>
+	{#if data.catalog}
+		<p class="catalog">
+			{#if data.catalog.kind === 'csv'}
+				This server is on the mock CSV{#if data.catalog.entries != null}
+					, {number.format(data.catalog.entries)} sample entries{/if}. The lists below are the contest
+				sheets, not that sample.
+			{:else}
+				This server’s catalog is {data.catalog.kind}{#if data.catalog.entries != null}
+					, {number.format(data.catalog.entries)} entries{/if}. The lists below are the sheet
+				vocabulary those entries were mapped from.
+			{/if}
+		</p>
+	{/if}
 </header>
 
 {#each groups as group (group.id)}

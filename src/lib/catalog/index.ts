@@ -24,8 +24,17 @@ const CLOSED: Catalog = {
 	async getEntry() {
 		return null;
 	},
+	async browse() {
+		return [];
+	},
 	async getFacets() {
 		return CLOSED_FACETS;
+	},
+	async saveEntry() {
+		throw new Error('Sign in required');
+	},
+	async deleteEntry() {
+		throw new Error('Sign in required');
 	}
 };
 
