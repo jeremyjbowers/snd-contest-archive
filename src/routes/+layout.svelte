@@ -39,12 +39,16 @@
 
 <svelte:head>
 	<link class="logo" rel="icon" href="/assets/logo.png" />
-	<title>{data.gate && !data.member ? 'Sign in — the Archive' : 'SND Archive'}</title>
+	<title
+		>{data.gate && !data.member && !page.url.pathname.startsWith('/admin')
+			? 'Sign in — the Archive'
+			: 'SND Archive'}</title
+	>
 </svelte:head>
 
 <div class:keyboard class:locked={isLocked()}>
 	<Header />
-	{#if data.gate && !data.member}
+	{#if data.gate && !data.member && !page.url.pathname.startsWith('/admin')}
 		<MemberGate />
 	{:else}
 		{@render children()}

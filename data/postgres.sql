@@ -89,3 +89,12 @@ CREATE TABLE IF NOT EXISTS source_assets (
 	expires_hours INTEGER,
 	PRIMARY KEY (source_key, origin, sort_order)
 );
+
+-- Local archive logins. The bootstrap superuser stays in SUPERUSER_LOGIN / SUPERUSER_PASS
+-- and is not a row here. This is not a MembershipWorks account.
+CREATE TABLE IF NOT EXISTS archive_users (
+	login TEXT PRIMARY KEY,
+	password_hash TEXT NOT NULL,
+	role TEXT NOT NULL,
+	disabled INTEGER NOT NULL DEFAULT 0
+);

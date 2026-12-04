@@ -1,6 +1,8 @@
 import { env } from '$env/dynamic/private';
 import type { Handle } from '@sveltejs/kit';
 import { withArchiveAccess } from '$lib/auth/access';
+import { getAccountStore } from '$lib/auth/account-store';
+import { ADMIN_COOKIE, isAdminPath, sessionFromCookie } from '$lib/auth/admins';
 import {
 	RETRY_COOKIE,
 	isMemberDataPath,
@@ -19,6 +21,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const gate = memberGateEnabled(event.url.hostname, env.MEMBER_GATE);
 	event.locals.gate = gate;
 	event.locals.member = false;
+	const adminPath = isAdminPath(event.url.pathname);
+	event.locals.admin = adminPath
+		? await sessionFromCookie(
+				event.cookies.get(ADMIN_COOKIE),
+				env.SUPERUSER_PASS,
+				env.SUPERUSER_LOGIN,
+				getAccountStore
+			).catch(() => null)
+		: null;
 
 	if (gate && !isPublicPath(event.url.pathname)) {
 		for (const token of sessionTokens(event.request.headers.get('cookie'))) {
@@ -38,6 +49,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	if (
+		!adminPath &&
 		shouldRetryStrictCookie({
 			gate,
 			member: event.locals.member,
@@ -61,7 +73,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		});
 	}
 
-	const allowed = !gate || event.locals.member;
+	const allowed = !gate || event.locals.member || (adminPath && Boolean(event.locals.admin));
 	const response = await withArchiveAccess(allowed, () => resolve(event));
 	if (gate && !isPublicPath(event.url.pathname)) {
 		const memberMedia = event.locals.member && event.url.pathname.startsWith('/media/');
