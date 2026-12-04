@@ -3,6 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import Analytics from '$lib/components/Analytics.svelte';
 	import Header from '$lib/components/NavBar/Header.svelte';
 	import MemberGate from '$lib/components/MemberGate.svelte';
 	import { initArchiveReturn, rememberArchive } from '$lib/archive-return.svelte';
@@ -34,6 +35,7 @@
 </script>
 
 <svelte:window onpointerdown={() => (keyboard = false)} onkeydown={onKey} />
+<Analytics />
 
 <svelte:head>
 	<link class="logo" rel="icon" href="/assets/logo.png" />
