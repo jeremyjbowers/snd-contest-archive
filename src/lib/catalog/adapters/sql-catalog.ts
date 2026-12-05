@@ -1,4 +1,5 @@
 import { buildFacets, filterEntries, toSummary } from '../filter';
+import { deleteEntryRecord, saveEntryRecord } from '../persist/mutate';
 import { entryFromRow } from '../rows';
 import type { Catalog, Entry, EntryQuery } from '../types';
 import type { Sql } from '../persist/sql';
@@ -13,6 +14,17 @@ export function createSqlCatalog(sql: Sql): Catalog {
 		async listEntries(query?: Partial<EntryQuery>) {
 			const needsCredits = Boolean(query?.q?.trim() || query?.person?.trim());
 			return filterEntries(await allEntries(sql, needsCredits), query).map(toSummary);
+		},
+		async browse(query?: Partial<EntryQuery>) {
+			return filterEntries(await everyEntry(sql), query).map(toSummary);
+		},
+		async saveEntry(entry: Entry) {
+			await saveEntryRecord(sql, entry);
+			summaryLoads.delete(sql);
+		},
+		async deleteEntry(id: string) {
+			await deleteEntryRecord(sql, id);
+			summaryLoads.delete(sql);
 		},
 		async getEntry(id: string) {
 			const rows = await sql.query('SELECT * FROM entries WHERE id = $1', [id]);
@@ -76,6 +88,28 @@ async function readSummaries(sql: Sql) {
 		const thumbnail = String(row.thumbnail ?? '');
 		const images = count > 0 && thumbnail ? Array(count).fill(thumbnail) : [];
 		return entryFromRow(row, images, []);
+	});
+}
+
+async function everyEntry(sql: Sql) {
+	const rows = await sql.query('SELECT * FROM entries');
+	const counts = await sql.query<{ entry_id: string; n: number | string }>(
+		'SELECT entry_id, count(*) AS n FROM entry_images GROUP BY entry_id'
+	);
+	const imageCount = new Map(counts.map((row) => [String(row.entry_id), Number(row.n)]));
+	const credits = await sql.query<{ entry_id: string; name: string; role: string }>(
+		`SELECT entry_id, name, role FROM credits ORDER BY sort_order`
+	);
+	const creditsById = group(
+		credits,
+		(credit) => credit.entry_id,
+		(credit) => ({ name: credit.name, role: credit.role })
+	);
+	return rows.map((row) => {
+		const count = imageCount.get(String(row.id)) ?? 0;
+		const thumbnail = String(row.thumbnail ?? '');
+		const images = count > 0 && thumbnail ? Array(count).fill(thumbnail) : [];
+		return entryFromRow(row, images, creditsById.get(String(row.id)) ?? []);
 	});
 }
 

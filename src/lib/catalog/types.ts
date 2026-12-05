@@ -89,8 +89,12 @@ export type Facets = {
  */
 export interface Catalog {
 	listEntries(query?: Partial<EntryQuery>): Promise<EntrySummary[]>;
+	/** Every year, including ones the public grid hides. Used by the entry admin. */
+	browse(query?: Partial<EntryQuery>): Promise<EntrySummary[]>;
 	getEntry(id: string): Promise<Entry | null>;
 	getFacets(): Promise<Facets>;
+	saveEntry(entry: Entry): Promise<void>;
+	deleteEntry(id: string): Promise<void>;
 }
 
 export const SPECIAL_FILTERS = ['Student work', 'Non-editorial', 'Multiple award winners'] as const;
