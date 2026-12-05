@@ -54,7 +54,7 @@
 	<section class="grid" aria-label={gridLabel} bind:this={grid}>
 		<EntryGrid {entries} {queryKey} />
 		{#if !entries.length && empty}
-			<p class="empty">{@render empty()}</p>
+			<div class="empty">{@render empty()}</div>
 		{/if}
 		{@render footer?.()}
 	</section>
@@ -114,7 +114,7 @@
 
 	.lede {
 		font-family: var(--font-sans);
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-size: 14px;
 		font-weight: 200;
 		font-stretch: 83%;
@@ -140,7 +140,7 @@
 		place-content: center;
 		padding: 0 24px;
 		text-align: center;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	@media (max-width: 1100px) {

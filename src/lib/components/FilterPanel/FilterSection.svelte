@@ -117,7 +117,7 @@
 		align-self: flex-start;
 		margin-top: 8px;
 		margin-left: 1px; /* centers the 14px icon under the 16px checkbox column */
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.reset:hover {

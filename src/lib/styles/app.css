@@ -32,7 +32,7 @@ a {
 }
 
 a:hover {
-	color: var(--color-accent);
+	color: var(--color-teal);
 }
 
 button,
@@ -78,33 +78,18 @@ p {
 }
 
 /* TYPOGRAPHY */
+
+/* Reset, See more, Browse all, detail labels & links, admin kickers */
 .slug {
 	font-family: var(--font-sans);
 	font-size: 13px;
-	font-weight: 200;
+	font-weight: 250;
 	font-stretch: 92%;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
 
-.serif {
-	font-family: var(--font-serif);
-}
-
-.list-sans {
-	font-family: var(--font-sans);
-	font-size: 15px;
-	font-weight: 250;
-	font-stretch: 93%;
-}
-.slug-bold {
-	font-family: var(--font-sans);
-	font-size: 16px;
-	font-weight: 800;
-	font-stretch: 65%;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-}
+/* Drawer Done & A–Z index, About headings, admin labels */
 .slug-mid {
 	font-family: var(--font-sans);
 	font-weight: 500;
@@ -113,26 +98,49 @@ p {
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
-/* .slug-light {
+
+/* Header MENU & FAVORITES, menu Button, AwardFlag, share tooltips, Favorites empty state, MemberGate CTA */
+.slug-bold,
+.slug-bold-sm {
 	font-family: var(--font-sans);
-	font-size: 14px;
+	font-size: 16px;
 	font-weight: 800;
 	font-stretch: 65%;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
-} */
+}
+
+/* Smaller buttons: detail Back to the archive, mobile Done */
+.slug-bold-sm {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* Filter checkboxes, YearRange labels, card category & year */
+.list-sans {
+	font-family: var(--font-sans);
+	font-size: 15px;
+	font-weight: 250;
+	font-stretch: 93%;
+}
+
+/* Header dropdown links, filter section titles, Search for..., Advanced filters, drawer headings */
 .all-caps-serif {
 	font-family: var(--font-serif);
 	font-size: 16px;
-	font-weight: 800;
+	font-weight: 700;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 }
+
+/* Card publication title */
 .title-serif {
 	font-family: var(--font-serif);
 	font-size: 16px;
 	font-weight: 800;
 }
+
+/* Numeric years on cards, YearRange, and detail page */
 .year {
 	letter-spacing: -0.03em; /* digit-only text reads loose */
 }

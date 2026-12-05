@@ -102,7 +102,7 @@
 		border: var(--border-width) solid var(--color-ink);
 		overflow: hidden;
 		aspect-ratio: 328 / 271;
-		background: var(--color-chip);
+		background: var(--color-gray-neutral);
 	}
 
 	.media img {

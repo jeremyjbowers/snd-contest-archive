@@ -329,7 +329,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.reset:hover {
@@ -363,14 +363,14 @@
 		width: 100%;
 		height: 36px;
 		border: var(--border-width) solid var(--color-ink);
-		background: var(--color-input);
+		background: var(--color-paper);
 		padding: 0 58px 0 10px;
 		font-size: 14px;
 		font-weight: 300;
 	}
 
 	.search::placeholder {
-		color: var(--color-faint);
+		color: var(--color-gray-warm-lighter);
 	}
 
 	.clear {
@@ -379,7 +379,7 @@
 		right: var(--border-width);
 		height: calc(36px - 2 * var(--border-width));
 		padding: 0 10px;
-		color: var(--color-faint);
+		color: var(--color-gray-warm);
 		font-size: 14px;
 		font-weight: 300;
 	}
@@ -412,7 +412,7 @@
 	}
 
 	.chip:hover {
-		background: var(--color-accent);
+		background: var(--color-teal);
 		color: var(--color-ink);
 	}
 
@@ -444,7 +444,7 @@
 	}
 
 	.letter:disabled {
-		color: var(--color-faint);
+		color: var(--color-gray-warm-lighter);
 		opacity: 0.45;
 		cursor: default;
 	}
@@ -465,7 +465,7 @@
 	.group-title {
 		padding-bottom: 6px;
 		margin-bottom: 10px;
-		border-bottom: 1px solid var(--color-faint);
+		border-bottom: 1px solid var(--color-gray-warm-lighter);
 		color: var(--color-ink);
 	}
 
@@ -483,7 +483,7 @@
 
 	.empty {
 		padding: 32px 0;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-size: 15px;
 	}
 </style>

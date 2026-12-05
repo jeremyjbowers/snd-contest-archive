@@ -8,6 +8,11 @@
 
 	const ids = $derived(browser ? favoriteIds() : []);
 	const saved = $derived(data.entries.filter((entry) => ids.includes(entry.id)));
+	const filtered = $derived(
+		Object.values(data.query).some((value) =>
+			Array.isArray(value) ? value.length > 0 : Boolean(value)
+		)
+	);
 </script>
 
 <svelte:head>
@@ -22,10 +27,14 @@
 	gridLabel="Favorite entries"
 >
 	{#snippet empty()}
-		{#if ids.length}
-			No favorites match those filters.
+		{#if ids.length && filtered}
+			<p class='empty-message slug-bold'>
+				No favorites match those filters.<br />Try resetting some.
+			</p>
 		{:else}
-			<p class='empty-message slug-bold'>You don't have any favorites yet!<br>Click the heart icon on a card to save it here.</p>
+			<p class='empty-message slug-bold'>
+				You don't have any favorites yet!<br />Click the heart icon on a card to save it here.
+			</p>
 		{/if}
 	{/snippet}
 </ArchiveView>

@@ -98,7 +98,7 @@
 
 	input[type='text'] {
 		border: var(--border-width) solid var(--color-ink);
-		background: var(--color-input);
+		background: var(--color-paper);
 		padding: 6px 8px;
 		width: 100%;
 		font-family: var(--font-sans);
@@ -138,7 +138,7 @@
 	}
 
 	dt {
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-size: 11px;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;

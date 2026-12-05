@@ -37,6 +37,7 @@
 	} = $props();
 
 	const arrowSize = $derived(variant === 'menu' ? MENU_ARROW : ARROW);
+	const typeClass = $derived(variant === 'menu' ? 'slug-bold' : 'slug-bold-sm');
 </script>
 
 {#snippet content()}
@@ -68,7 +69,7 @@
 	<!-- Callers pass already-resolved app routes or external URLs. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 	<a {href}
-		class={['btn', 'slug-bold', variant, animation !== 'none' && animation, className]}
+		class={['btn', typeClass, variant, animation !== 'none' && animation, className]}
 		{target}
 		{rel}
 		aria-label={ariaLabel}
@@ -78,7 +79,7 @@
 	</a>
 {:else}
 	<button
-		class={['btn', 'slug-bold', variant, animation !== 'none' && animation, className]}
+		class={['btn', typeClass, variant, animation !== 'none' && animation, className]}
 		{type}
 		{disabled}
 		{popovertarget}
@@ -93,10 +94,10 @@
 <style>
 	.btn {
 		--icon: 18px;
-		--gap: 8px;
-		--pad-y: 9px;
-		--pad-icon: 10px;
-		--pad-text: 14px;
+		--gap: 3px;
+		--pad-y: 6px;
+		--pad-icon: 7px;
+		--pad-text: 9px;
 		--shift: calc(var(--pad-icon) + var(--icon) + var(--gap) - var(--pad-text));
 		--transform-ease: cubic-bezier(0.32, 0.72, 0, 1);
 		--elastic-ease: linear(
@@ -151,8 +152,6 @@
 
 		position: relative;
 		display: inline-grid;
-		font-size: 14px;
-		font-weight: 700;
 		line-height: 1;
 		user-select: none;
 		-webkit-tap-highlight-color: transparent;
@@ -196,8 +195,6 @@
 		--pad-icon: 8px;
 		--pad-text: 8px;
 
-		font-size: 16px;
-		font-weight: 800;
 		color: var(--color-ink);
 		transition:
 			transform 1.05s var(--elastic-ease),

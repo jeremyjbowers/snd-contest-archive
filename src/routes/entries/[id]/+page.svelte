@@ -109,7 +109,7 @@
 
 <article class="page">
 	<aside class="side-panel">
-		<nav class="crumb" aria-label="Breadcrumb">
+		<!-- <nav class="crumb" aria-label="Breadcrumb">
 			<Button
 				variant="filled-dark"
 				animation="arrow-left"
@@ -118,7 +118,7 @@
 			>
 				Back to the archive
 			</Button>
-		</nav>
+		</nav> -->
 		<p class="year slug">{entry.year}</p>
 		<AwardFlag award={entry.award} facing="right" />
 		<!-- need to figure out how else to handle multiple award winners! -->
@@ -232,6 +232,16 @@
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			<span class="sr-only" aria-live="polite">{copied ? 'Link copied' : ''}</span>
 		</div>
+		<nav class="crumb" aria-label="Breadcrumb">
+			<Button
+				variant="filled-dark"
+				animation="arrow-left"
+				href="{resolve('/')}{archiveHref().slice(1)}"
+				onclick={back}
+			>
+				Back to the archive
+			</Button>
+		</nav>
 	</aside>
 
 	<section
@@ -285,7 +295,7 @@
 		overflow-y: auto;
 	}
 	.crumb {
-		margin: 0 0 24px;
+		margin: 36px 0 24px;
 	}
 
 	.links dd {
@@ -326,8 +336,7 @@
 
 	dt {
 		margin-bottom: 3px;
-		color: var(--color-muted);
-		font-size: 13px;
+		color: var(--color-gray-warm);
 	}
 
 	dd {
@@ -342,7 +351,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		margin-top: 48px;
+		margin-top: 35px;
 	}
 
 	.action {
@@ -355,7 +364,7 @@
 
 	.action:hover,
 	.action:focus-visible {
-		color: var(--color-accent);
+		color: var(--color-teal-darker);
 	}
 
 	.tip {
@@ -425,8 +434,7 @@
 	}
 
 	.gallery {
-		padding: var(--page-margin);
-		padding-bottom: var(--panel-bottom);
+		padding: 28px calc(var(--filter-inset) * 2) var(--panel-bottom);
 		border-right: var(--border-width) solid var(--color-ink);
 		display: flex;
 		flex-direction: column;

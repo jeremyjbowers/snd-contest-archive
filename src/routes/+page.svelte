@@ -125,7 +125,7 @@
 		justify-self: start;
 		max-width: 28em;
 		margin-top: 8px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-family: var(--font-sans);
 		font-size: 13px;
 		font-weight: 400;

@@ -74,7 +74,7 @@
 
 <svelte:window onclick={closeIfOutside} onkeydown={onEscape} />
 
-<header class="header slug-bold">
+<header class="header">
 	<div class="bar">
 		<div
 			class="left"
@@ -86,7 +86,7 @@
 			onfocusout={closeIfFocusLeft}
 		>
 			<button
-				class="menu-btn"
+				class="menu-btn slug-bold"
 				class:open={menuOpen}
 				type="button"
 				aria-expanded={menuOpen}
@@ -108,6 +108,7 @@
 				>
 					{#each menuLinks as link (link.href)}
 						<a
+							class="all-caps-serif"
 							href={resolve(link.href)}
 							aria-current={page.url.pathname === link.href ? 'page' : undefined}
 							onclick={() => (menuOpen = false)}>{link.label}</a
@@ -116,7 +117,9 @@
 					{#each externalLinks as link (link.href)}
 						<!-- External site; resolve() only accepts app routes. -->
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a href={link.href} onclick={() => (menuOpen = false)}>{link.label}</a>
+						<a class="all-caps-serif" href={link.href} onclick={() => (menuOpen = false)}
+							>{link.label}</a
+						>
 					{/each}
 				</nav>
 			{/if}
@@ -144,7 +147,7 @@
 					Back <span class="long">to the archive</span>
 				</Button>
 			{:else}
-				<a class="nav-link" href={resolve('/favorites')} style:--icon="{HEART}px">
+				<a class="nav-link slug-bold" href={resolve('/favorites')} style:--icon="{HEART}px">
 					Favorites
 					<span class="icon heart"><Heart size={HEART} filled /></span>
 				</a>
@@ -153,13 +156,8 @@
 		</nav>
 	</div>
 
-	<!-- <button class="theme" type="button" onclick={cycleTheme}>
-		new theme
-		<Icon name="shuffle" width={20} height={14} />
-	</button> -->
 	<!-- {#if dev}
 		<button
-			class="theme"
 			type="button"
 			aria-pressed={isLocked()}
 			title="Preview the logged-out archive. This control is only in local dev."
@@ -378,44 +376,12 @@
 	}
 
 	.dropdown a {
-		font-family: var(--font-serif);
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
 		color: var(--color-bg);
 	}
 
 	.dropdown a:hover,
 	.dropdown a[aria-current='page'] {
-		color: var(--color-accent);
-	}
-
-	.theme {
-		position: absolute;
-		top: var(--header-height);
-		left: calc(var(--page-gutter) + 182px);
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		background: var(--color-chip);
-		padding: 4px 6px;
-		font-size: 14px;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		z-index: 5;
-	}
-
-	.theme[aria-pressed='true'] {
-		background: var(--color-ink);
-		color: var(--color-bg);
-	}
-
-	@media (max-width: 900px) {
-		.theme {
-			left: var(--page-gutter);
-		}
+		color: var(--color-teal);
 	}
 
 	@media (max-width: 800px) {

@@ -154,7 +154,7 @@
 	.more {
 		align-self: flex-start;
 		margin-left: 23px; /* lines up with the label, past the checkbox */
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.more:hover,
@@ -169,7 +169,7 @@
 		align-items: center;
 		gap: 4px;
 		margin-bottom: 6px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.browse-caret {

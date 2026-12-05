@@ -112,7 +112,7 @@
 	.catalog,
 	.coverage p {
 		margin-top: 12px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.group {
@@ -148,7 +148,7 @@
 
 	.stat {
 		font-variant-numeric: tabular-nums;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.examples,
@@ -157,7 +157,7 @@
 	}
 
 	.examples {
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.attention {

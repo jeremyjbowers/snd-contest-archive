@@ -15,7 +15,11 @@
 		<input
 			type="checkbox"
 			{checked}
-			onchange={(event) => onchange?.(event.currentTarget.checked)}
+			onchange={(event) => {
+				const next = event.currentTarget.checked;
+				event.currentTarget.checked = checked;
+				onchange?.(next);
+			}}
 		/>
 		<!-- Material Symbols: check, traced as a centerline so the stroke matches the border -->
 		<svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
@@ -60,7 +64,7 @@
 	}
 
 	.box input:checked {
-		background: var(--color-accent);
+		background: var(--color-teal);
 	}
 
 	.tick {

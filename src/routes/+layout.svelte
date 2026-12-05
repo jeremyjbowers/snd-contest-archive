@@ -8,7 +8,6 @@
 	import { initArchiveReturn, rememberArchive } from '$lib/archive-return.svelte';
 	import { initFavorites } from '$lib/favorites.svelte';
 	import { initLockedPreview, isLocked } from '$lib/locked.svelte';
-	import { initTheme } from '$lib/theme.svelte';
 	import '$lib/styles/app.css';
 
 	let { children, data } = $props();
@@ -16,7 +15,6 @@
 
 	if (browser) {
 		initFavorites();
-		initTheme();
 	}
 
 	onMount(() => {

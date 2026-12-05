@@ -61,7 +61,7 @@
 	}
 
 	.filled path {
-		fill: var(--heart-fill, var(--color-accent));
+		fill: var(--heart-fill, var(--color-teal));
 	}
 
 	@media (prefers-reduced-motion: reduce) {
