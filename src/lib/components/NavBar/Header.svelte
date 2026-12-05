@@ -7,15 +7,13 @@
 	import { slide } from 'svelte/transition';
 	import { archiveHref } from '$lib/archive-return.svelte';
 	import { isLocked, toggleLockedPreview } from '$lib/locked.svelte';
+	import Button from '../Button.svelte';
 	import Burger from '../Icons/Burger.svelte';
-	import Caret from '../Icons/Caret.svelte';
 	import Heart from '../Icons/Heart.svelte';
 
 	const MENU_MS = 300;
 	const MARK = 18; // icon height; its width is 3/4 of this
 	const HEART = 16;
-	const CARET = 16; // each of the two back carets
-	const CARETS = 20; // width of the pair; they overlap a little
 
 	let menuOpen = $state(false);
 	let pointerOver = false; // mouse is inside the button or the open panel
@@ -23,7 +21,7 @@
 	const menuDuration = $derived(prefersReducedMotion.current ? 0 : MENU_MS);
 
 	const internalLinks = [
-		{ href: '/', label: 'home' },
+		{ href: '/', label: 'The Archive' },
 		{ href: '/about', label: 'about the archive' }
 		// { href: '/membership', label: 'membership' },
 		// { href: '/competition', label: 'competition' },
@@ -31,6 +29,11 @@
 		// { href: '/', label: 'archive' }
 	] as const;
 	const externalLinks = [{ href: 'https://www.snd.org', label: 'snd.org' }] as const;
+
+	const menuLinks = $derived(internalLinks.filter((link) => link.href !== page.url.pathname));
+	const showBack = $derived(
+		page.url.pathname === '/favorites' || page.url.pathname === '/about'
+	);
 
 	function hoverOpen(event: PointerEvent) {
 		if (event.pointerType !== 'mouse') return;
@@ -103,7 +106,7 @@
 					aria-label="Site"
 					transition:slide={{ duration: menuDuration, easing: cubicOut }}
 				>
-					{#each internalLinks as link (link.href)}
+					{#each menuLinks as link (link.href)}
 						<a
 							href={resolve(link.href)}
 							aria-current={page.url.pathname === link.href ? 'page' : undefined}
@@ -132,18 +135,18 @@
 		</a>
 
 		<nav class="right">
-			{#if page.url.pathname === '/favorites'}
-				<a class="nav-link" href="{resolve('/')}{archiveHref().slice(1)}" style:--icon="{CARETS}px">
-					<span class="long">Back to the archive</span>
-					<span class="icon carets">
-						<Caret size={CARET} />
-						<Caret size={CARET} />
-					</span>
-				</a>
+			{#if showBack}
+				<Button
+					variant="menu"
+					animation="arrow-left"
+					href="{resolve('/')}{archiveHref().slice(1)}"
+				>
+					Back <span class="long">to the archive</span>
+				</Button>
 			{:else}
 				<a class="nav-link" href={resolve('/favorites')} style:--icon="{HEART}px">
 					Favorites
-					<span class="icon"><Heart size={HEART} filled /></span>
+					<span class="icon heart"><Heart size={HEART} filled /></span>
 				</a>
 			{/if}
 			<!-- <a class="nav-link" href={resolve('/account')}>account</a> -->
@@ -285,12 +288,27 @@
 		transition: transform var(--menu-ms) var(--menu-ease);
 	}
 
-	.carets :global(svg) {
-		rotate: -90deg; /* caret asset points up */
+	.icon.heart {
+		overflow: visible; /* lets the heart overshoot past its slot as it pops in */
 	}
 
-	.carets :global(svg + svg) {
-		margin-left: -10px; /* overlap the pair into one « mark */
+	.icon.heart :global(svg) {
+		--heart-pop-ease: linear(
+			0,
+			0.35 12%,
+			0.92 26%,
+			1.24 40%,
+			1.3 48%,
+			1.22 57%,
+			1.02 70%,
+			0.95 79%,
+			0.99 90%,
+			1 100%
+		);
+		opacity: 0;
+		transition:
+			transform 200ms var(--menu-ease),
+			opacity 160ms ease-out;
 	}
 
 	.nav-link:hover,
@@ -312,12 +330,22 @@
 		transform: scale(1);
 	}
 
+	.nav-link:hover .icon.heart :global(svg),
+	.nav-link:focus-visible .icon.heart :global(svg) {
+		opacity: 1;
+		transition:
+			transform 500ms var(--heart-pop-ease) 50ms,
+			opacity 120ms ease-out 50ms;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.menu-btn,
 		.mark,
 		.nav-link,
 		.icon,
-		.icon :global(svg) {
+		.icon :global(svg),
+		.nav-link:hover .icon.heart :global(svg),
+		.nav-link:focus-visible .icon.heart :global(svg) {
 			transition: none;
 		}
 	}

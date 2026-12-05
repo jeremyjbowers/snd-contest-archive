@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Caret from '../Icons/Caret.svelte';
 	import CheckboxRow from './CheckboxRow.svelte';
 
 	const LIMIT = 7; // awards list is longest that we show in full
@@ -8,15 +9,23 @@
 		selected,
 		onselect,
 		pinChecked = false,
+		showAll = false,
 		filter = '',
-		sourceCount
+		sourceCount,
+		sample,
+		browsing = false,
+		onbrowse
 	}: {
 		items: string[];
 		selected: string[];
 		onselect: (value: string) => void;
 		pinChecked?: boolean;
+		showAll?: boolean;
 		filter?: string;
 		sourceCount?: number;
+		sample?: string[];
+		browsing?: boolean;
+		onbrowse?: (trigger: HTMLButtonElement) => void;
 	} = $props();
 
 	let clicks = $state(0); // 1 = next chunk in the rail, 2+ = that chunk scrolls
@@ -46,13 +55,27 @@
 
 	// Keep a checked row visible even when it would have been past the cutoff.
 	const shown = $derived.by(() => {
+		if (showAll) return ordered;
+		if (onbrowse) {
+			if (!filtering && sample?.length) {
+				const picked = [...selected].reverse().filter((item) => items.includes(item));
+				const pickedSet = new Set(picked);
+				const fill = sample.filter((item) => !pickedSet.has(item) && items.includes(item));
+				return [...picked, ...fill].slice(0, Math.max(LIMIT, picked.length));
+			}
+			const head = ordered.slice(0, LIMIT);
+			const hiddenPicked = ordered.slice(LIMIT).filter((item) => selected.includes(item));
+			return [...hiddenPicked, ...head];
+		}
 		if (filtering) return ordered;
 		const head = ordered.slice(0, count);
 		const hiddenPicked = ordered.slice(count).filter((item) => selected.includes(item));
 		return [...hiddenPicked, ...head];
 	});
-	const more = $derived(!filtering && ordered.length > shown.length);
-	const scrollable = $derived(!filtering && cap > 0 && shown.length > LIMIT * 2);
+	const more = $derived(!showAll && !onbrowse && !filtering && ordered.length > shown.length);
+	const scrollable = $derived(
+		!showAll && !onbrowse && !filtering && cap > 0 && shown.length > LIMIT * 2
+	);
 
 	function openMore() {
 		if (filtering) return;
@@ -67,10 +90,20 @@
 </script>
 
 <div class="block">
+	{#if onbrowse && fullCount > LIMIT}
+		<button
+			type="button"
+			class={['browse slug', { active: browsing }]}
+			aria-haspopup="dialog"
+			aria-expanded={browsing}
+			onclick={(event) => onbrowse(event.currentTarget)}
+		>
+			Browse all
+			<span class="browse-caret"><Caret size={14} /></span>
+		</button>
+	{/if}
 	<div
-		class="options"
-		class:scroll={scrollable}
-		class:locked={filtering && hold > 0}
+		class={['options', { scroll: scrollable, locked: !onbrowse && filtering && hold > 0 }]}
 		data-filtering={filtering ? '' : undefined}
 		style:--cap={cap}
 		style:--hold={hold}
@@ -81,7 +114,7 @@
 			<CheckboxRow label={item} checked={selected.includes(item)} onchange={() => onselect(item)} />
 		{/each}
 	</div>
-	{#if fullCount > LIMIT && (filtering || more || clicks > 0)}
+	{#if !onbrowse && !showAll && fullCount > LIMIT && (filtering || more || clicks > 0)}
 		<button
 			type="button"
 			class="more slug"
@@ -124,8 +157,24 @@
 		color: var(--color-muted);
 	}
 
-	.more:hover {
+	.more:hover,
+	.browse:hover,
+	.browse.active {
 		color: var(--color-ink);
+	}
+
+	.browse {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 6px;
+		color: var(--color-muted);
+	}
+
+	.browse-caret {
+		display: flex;
+		transform: rotate(90deg); /* caret asset points up; aim right */
 	}
 
 	.more:disabled {

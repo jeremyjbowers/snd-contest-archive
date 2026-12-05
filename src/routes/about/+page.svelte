@@ -1,6 +1,8 @@
 <script lang="ts">
 	import AwardFlag from '$lib/components/Grid/AwardFlag.svelte';
 	import about from '../../../data/about.json';
+
+	const EMAIL = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/;
 </script>
 
 <svelte:head>
@@ -20,7 +22,9 @@
 						<div class="block">
 							<h2 class='slug-mid'>{block.heading}</h2>
 							{#each block.paragraphs as paragraph (paragraph)}
-								<p>{paragraph}</p>
+								<p>
+									{#each paragraph.split(EMAIL) as part, i (i)}{#if i % 2 === 1}<a href='mailto:{part}'>{part}</a>{:else}{part}{/if}{/each}
+								</p>
 							{/each}
 						</div>
 					{/each}
@@ -100,6 +104,11 @@
 
 	p + p {
 		margin-top: 15px;
+	}
+
+	p a {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	@media (max-width: 800px) {

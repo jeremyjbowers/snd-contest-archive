@@ -112,6 +112,7 @@
 	}
 
 	.heart {
+		--heart-empty-fill: var(--color-paper);
 		position: absolute;
 		top: 20px;
 		right: 20px;

@@ -2,7 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { isMobile } from '$lib/viewport';
+	import Button from '../Button.svelte';
 	import Caret from '../Icons/Caret.svelte';
+	import Reload from '../Icons/Reload.svelte';
 
 	const SLIDE_MS = 150;
 
@@ -10,12 +12,14 @@
 		title,
 		startsOpen = true,
 		count = 0,
+		onreset,
 		before,
 		children
 	}: {
 		title: string;
 		startsOpen?: boolean;
 		count?: number; // selections, shown on the mobile pill
+		onreset?: () => void;
 		before?: Snippet;
 		children?: Snippet;
 	} = $props();
@@ -31,6 +35,12 @@
 	{/if}
 	{#if children}
 		{@render children()}
+	{/if}
+	{#if onreset}
+		<button type="button" class="reset slug" onclick={onreset}>
+			<Reload size={14} flip />
+			Reset
+		</button>
 	{/if}
 {/snippet}
 
@@ -56,14 +66,9 @@
 		<div class="sheet" id={sheet} popover="auto">
 			<div class="sheet-head">
 				<span class="all-caps-serif">{title}</span>
-				<button
-					class="done slug-mid"
-					type="button"
-					popovertarget={sheet}
-					popovertargetaction="hide"
-				>
+				<Button variant="outline-dark" popovertarget={sheet} popovertargetaction="hide">
 					Done
-				</button>
+				</Button>
 			</div>
 			{@render body()}
 		</div>
@@ -103,6 +108,20 @@
 		display: flex;
 		flex-direction: column;
 		padding-top: 12px;
+	}
+
+	.reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		align-self: flex-start;
+		margin-top: 8px;
+		margin-left: 1px; /* centers the 14px icon under the 16px checkbox column */
+		color: var(--color-muted);
+	}
+
+	.reset:hover {
+		color: var(--color-ink);
 	}
 
 	/* bottom sheet; only rendered on mobile */
@@ -153,11 +172,6 @@
 		background: var(--color-bg);
 	}
 
-	.done {
-		padding: 6px 0 6px 12px;
-		color: var(--color-muted);
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.sheet {
 			transition: none;
@@ -200,6 +214,10 @@
 
 		.list {
 			display: none; /* server render, before the sheet takes over */
+		}
+
+		.reset {
+			padding-block: 10px;
 		}
 	}
 </style>

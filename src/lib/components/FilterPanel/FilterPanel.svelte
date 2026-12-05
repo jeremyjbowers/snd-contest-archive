@@ -5,13 +5,17 @@
 	import { SPECIAL_FILTERS, type EntryQuery, type Facets } from '$lib/catalog/types';
 	import { setOrDelete, toggleListParam, type ListParam } from '$lib/catalog/url';
 	import { isMobile } from '$lib/viewport';
+	import { onMount } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import PlusMinus from '../Icons/PlusMinus.svelte';
+	import FilterDrawer from './FilterDrawer.svelte';
 	import FilterSection from './FilterSection.svelte';
 	import OptionList from './OptionList.svelte';
 	import YearRange from './YearRange.svelte';
 
 	const SLIDE_MS = 300;
+	const SAMPLE_SIZE = 7;
+	type DrawerKind = 'org' | 'category';
 
 	let { facets, query }: { facets: Facets; query: EntryQuery } = $props();
 
@@ -23,6 +27,27 @@
 	let categorySearch = $state('');
 	let topicSearch = $state('');
 	let extraOpen = $state(false);
+	let activeDrawer = $state<DrawerKind | null>(null);
+	let lastDrawer = $state<DrawerKind>('org'); // holds drawer content steady during exit slide
+	let drawerSearch = $state('');
+	let drawerTrigger: HTMLButtonElement | null = null;
+	let orgSample = $state.raw<string[]>([]);
+	let categorySample = $state.raw<string[]>([]);
+
+	function pickSample(list: string[], count: number) {
+		const copy = list.slice();
+		const limit = Math.min(count, copy.length);
+		for (let i = 0; i < limit; i++) {
+			const j = i + Math.floor(Math.random() * (copy.length - i));
+			[copy[i], copy[j]] = [copy[j], copy[i]];
+		}
+		return copy.slice(0, limit);
+	}
+
+	onMount(() => {
+		orgSample = pickSample(facets.organizations, SAMPLE_SIZE);
+		categorySample = pickSample(facets.categories, SAMPLE_SIZE);
+	});
 
 	const organizations = $derived(
 		facets.organizations.filter((name) => name.toLowerCase().includes(orgSearch.toLowerCase()))
@@ -33,6 +58,56 @@
 	const topics = $derived(
 		facets.topics.filter((name) => name.toLowerCase().includes(topicSearch.toLowerCase()))
 	);
+
+	const drawerKind = $derived(activeDrawer ?? lastDrawer);
+	const drawer = $derived(
+		drawerKind === 'org'
+			? {
+					title: 'Organization',
+					items: facets.organizations,
+					selected: query.organizations,
+					placeholder: 'Search for an organization',
+					ignoreLeadingThe: true,
+					onselect: (value: string) => toggle('org', value),
+					onreset: () => {
+						drawerSearch = '';
+						orgSearch = '';
+						resetParam('org');
+					}
+				}
+			: {
+					title: 'Category',
+					items: facets.categories,
+					selected: query.categories,
+					placeholder: 'Search for a category',
+					ignoreLeadingThe: false,
+					onselect: (value: string) => toggle('category', value),
+					onreset: () => {
+						drawerSearch = '';
+						categorySearch = '';
+						resetParam('category');
+					}
+				}
+	);
+
+	function openDrawer(kind: DrawerKind, trigger: HTMLButtonElement) {
+		if (activeDrawer === kind) {
+			closeDrawer(true);
+			return;
+		}
+		lastDrawer = kind;
+		activeDrawer = kind;
+		drawerTrigger = trigger;
+		drawerSearch = kind === 'org' ? orgSearch : categorySearch;
+	}
+
+	function closeDrawer(restoreFocus = false) {
+		const trigger = drawerTrigger;
+		activeDrawer = null;
+		drawerTrigger = null;
+		drawerSearch = '';
+		if (restoreFocus && trigger?.isConnected) trigger.focus();
+	}
 
 	function navigate(mutate: (params: URLSearchParams) => void) {
 		const params = new URLSearchParams(page.url.searchParams);
@@ -46,6 +121,19 @@
 
 	function toggle(key: ListParam, value: string) {
 		navigate((params) => toggleListParam(params, key, value));
+	}
+
+	function resetParam(key: ListParam) {
+		if (!page.url.searchParams.has(key)) return;
+		navigate((params) => params.delete(key));
+	}
+
+	function resetYears() {
+		if (!page.url.searchParams.has('yearMin') && !page.url.searchParams.has('yearMax')) return;
+		navigate((params) => {
+			params.delete('yearMin');
+			params.delete('yearMax');
+		});
 	}
 
 	function commitSearch() {
@@ -142,23 +230,33 @@
 			</section>
 		{/if}
 
-		<FilterSection title="design discipline" count={query.disciplines.length}>
+		<FilterSection
+			title="design discipline"
+			count={query.disciplines.length}
+			onreset={() => resetParam('discipline')}
+		>
 			<OptionList
 				items={facets.disciplines}
 				selected={query.disciplines}
+				showAll
 				onselect={(value) => toggle('discipline', value)}
 			/>
 		</FilterSection>
 
-		<FilterSection title="Award" count={query.awards.length}>
+		<FilterSection title="Award" count={query.awards.length} onreset={() => resetParam('award')}>
 			<OptionList
 				items={facets.awards}
 				selected={query.awards}
+				showAll
 				onselect={(value) => toggle('award', value)}
 			/>
 		</FilterSection>
 
-		<FilterSection title="Platform" count={query.platforms.length}>
+		<FilterSection
+			title="Platform"
+			count={query.platforms.length}
+			onreset={() => resetParam('platform')}
+		>
 			<OptionList
 				items={facets.platforms}
 				selected={query.platforms}
@@ -170,6 +268,7 @@
 			title="Years"
 			startsOpen={false}
 			count={query.yearMin == null && query.yearMax == null ? 0 : 1}
+			onreset={resetYears}
 		>
 			<YearRange
 				min={facets.yearMin}
@@ -182,13 +281,22 @@
 
 		{#if extraOpen || isMobile.current}
 			<div class="extra" transition:slide={{ duration: SLIDE_MS }}>
-				<FilterSection title="Organization" startsOpen={false} count={query.organizations.length}>
+				<FilterSection
+					title="Organization"
+					startsOpen={false}
+					count={query.organizations.length}
+					onreset={() => {
+						orgSearch = '';
+						resetParam('org');
+					}}
+				>
 					{#snippet before()}
 						<input
 							class="nested-search"
 							type="text"
 							bind:value={orgSearch}
 							placeholder="Search for an organization"
+							aria-label="Filter organizations"
 						/>
 					{/snippet}
 					<OptionList
@@ -196,18 +304,30 @@
 						sourceCount={facets.organizations.length}
 						filter={orgSearch}
 						pinChecked
+						sample={isMobile.current ? undefined : orgSample}
 						selected={query.organizations}
+						browsing={!isMobile.current && activeDrawer === 'org'}
+						onbrowse={isMobile.current ? undefined : (trigger) => openDrawer('org', trigger)}
 						onselect={(value) => toggle('org', value)}
 					/>
 				</FilterSection>
 
-				<FilterSection title="topic" startsOpen={false} count={query.topics.length}>
+				<FilterSection
+					title="topic"
+					startsOpen={false}
+					count={query.topics.length}
+					onreset={() => {
+						topicSearch = '';
+						resetParam('topic');
+					}}
+				>
 					{#snippet before()}
 						<input
 							class="nested-search"
 							type="text"
 							bind:value={topicSearch}
 							placeholder="Search for a topic"
+							aria-label="Filter topics"
 						/>
 					{/snippet}
 					<OptionList
@@ -215,18 +335,28 @@
 						sourceCount={facets.topics.length}
 						filter={topicSearch}
 						pinChecked
+						showAll={!isMobile.current}
 						selected={query.topics}
 						onselect={(value) => toggle('topic', value)}
 					/>
 				</FilterSection>
 
-				<FilterSection title="Category" startsOpen={false} count={query.categories.length}>
+				<FilterSection
+					title="Category"
+					startsOpen={false}
+					count={query.categories.length}
+					onreset={() => {
+						categorySearch = '';
+						resetParam('category');
+					}}
+				>
 					{#snippet before()}
 						<input
 							class="nested-search"
 							type="text"
 							bind:value={categorySearch}
 							placeholder="Search for a category"
+							aria-label="Filter categories"
 						/>
 					{/snippet}
 					<OptionList
@@ -234,12 +364,20 @@
 						sourceCount={facets.categories.length}
 						filter={categorySearch}
 						pinChecked
+						sample={isMobile.current ? undefined : categorySample}
 						selected={query.categories}
+						browsing={!isMobile.current && activeDrawer === 'category'}
+						onbrowse={isMobile.current ? undefined : (trigger) => openDrawer('category', trigger)}
 						onselect={(value) => toggle('category', value)}
 					/>
 				</FilterSection>
 
-				<FilterSection title="special category" startsOpen={false} count={query.special.length}>
+				<FilterSection
+					title="special category"
+					startsOpen={false}
+					count={query.special.length}
+					onreset={() => resetParam('special')}
+				>
 					<OptionList
 						items={[...SPECIAL_FILTERS]}
 						selected={query.special}
@@ -250,10 +388,32 @@
 		{/if}
 	</div>
 
-	<button class="minimal slug" type="button" onclick={() => (extraOpen = !extraOpen)}>
+	<button
+		class="minimal slug"
+		type="button"
+		onclick={() => {
+			extraOpen = !extraOpen;
+			if (!extraOpen) closeDrawer(false);
+		}}
+	>
 		{extraOpen ? 'hide advanced filters' : 'advanced filters'}
 		<PlusMinus minus={extraOpen} size={22} />
 	</button>
+
+	{#if !isMobile.current}
+		<FilterDrawer
+			open={activeDrawer !== null}
+			title={drawer.title}
+			items={drawer.items}
+			selected={drawer.selected}
+			placeholder={drawer.placeholder}
+			ignoreLeadingThe={drawer.ignoreLeadingThe}
+			bind:search={drawerSearch}
+			onselect={drawer.onselect}
+			onreset={drawer.onreset}
+			onclose={closeDrawer}
+		/>
+	{/if}
 </aside>
 
 <style>

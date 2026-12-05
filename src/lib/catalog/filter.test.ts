@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { filterEntries } from './filter';
+import { buildFacets, filterEntries } from './filter';
 import type { Entry } from './types';
 
 function entry(patch: Partial<Entry> & Pick<Entry, 'id'>): Entry {
@@ -80,5 +80,37 @@ test('a person query matches the credit and not the title', () => {
 	assert.deepEqual(
 		filterEntries(rows, { person: 'Money' }).map((row) => row.id),
 		[]
+	);
+});
+
+test("World's Best awards collapse into one filter option and match every variant", () => {
+	const mixed = [
+		entry({ id: 'wb', award: "World's Best", awards: ["World's Best"] }),
+		entry({
+			id: 'designer',
+			award: "World's Best Designer",
+			awards: ["World's Best Designer"]
+		}),
+		entry({
+			id: 'emerging',
+			award: "World's Best Emerging Designer",
+			awards: ["World's Best Emerging Designer"]
+		}),
+		entry({
+			id: 'finalist',
+			award: 'Gold',
+			awards: ['Gold', "World's Best Designed Finalist"]
+		}),
+		entry({ id: 'gold', award: 'Gold', awards: ['Gold'] })
+	];
+
+	const facets = buildFacets(mixed);
+	assert.deepEqual(
+		facets.awards.filter((award) => award.startsWith("World's Best")),
+		["World's Best"]
+	);
+	assert.deepEqual(
+		filterEntries(mixed, { awards: ["World's Best"] }).map((row) => row.id),
+		['wb', 'designer', 'emerging', 'finalist']
 	);
 });

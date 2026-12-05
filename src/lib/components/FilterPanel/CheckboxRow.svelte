@@ -27,8 +27,7 @@
 
 <style>
 	.label {
-		text-box-edge: cap alphabetic;
-		text-box-trim: trim-both;
+		line-height: 1.25;
 	}
 	.row {
 		--box-size: 16px;
@@ -36,7 +35,7 @@
 		--box-radius: 2px;
 
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 7px;
 		cursor: pointer;
 	}
@@ -46,6 +45,7 @@
 		flex: none;
 		width: var(--box-size);
 		height: var(--box-size);
+		margin-top: 1px; /* aligns 16px box with line 1 of wrapped labels */
 	}
 
 	.box input {
@@ -84,7 +84,12 @@
 	@media (max-width: 800px) {
 		.row {
 			min-height: 40px; /* finger-sized row */
+			padding-block: 10px;
 			font-size: 16px;
+		}
+
+		.box {
+			margin-top: 2px;
 		}
 	}
 </style>

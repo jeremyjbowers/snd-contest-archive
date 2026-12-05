@@ -1,28 +1,34 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { archiveHref } from '$lib/archive-return.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import AwardFlag from '$lib/components/Grid/AwardFlag.svelte';
-	import Caret from '$lib/components/Icons/Caret.svelte';
-	import Facebook from '$lib/components/Icons/Facebook.svelte';
+	import Bluesky from '$lib/components/Icons/Bluesky.svelte';
 	import Heart from '$lib/components/Icons/Heart.svelte';
-	import Instagram from '$lib/components/Icons/Instagram.svelte';
 	import LinkedIn from '$lib/components/Icons/LinkedIn.svelte';
-	import Send from '$lib/components/Icons/Send.svelte';
+	import Share from '$lib/components/Icons/Share.svelte';
+	import X from '$lib/components/Icons/X.svelte';
 	import { isFavorite, toggleFavorite } from '$lib/favorites.svelte';
+	import { onDestroy } from 'svelte';
 	import type { PageProps } from './$types';
+
+	const COPIED_MS = 2000;
+	const SHARE_TEXT = 'Check out this award winning piece on the SND Archive:'; // pre-filled text for LinkedIn, Bluesky, X
 
 	let { data }: PageProps = $props();
 
-	const CARET = 16; // each of the two back carets
-	const CARETS = 20; // width of the pair; they overlap a little
-
 	let slide = $state(0); // image in view in the mobile carousel
+	let copied = $state(false);
 	let fromArchive = false; // opened from the grid in this tab
+	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 	afterNavigate(({ from }) => {
 		fromArchive = from?.url.pathname === '/';
 	});
+
+	onDestroy(() => clearTimeout(copiedTimer));
 
 	// history back keeps the grid's scroll position; a fresh link starts at the top
 	function back(event: MouseEvent) {
@@ -39,6 +45,24 @@
 			.join('; ')
 	);
 
+	const entryUrl = $derived(page.url.origin + page.url.pathname);
+	const ogTitle = $derived(`${entry.title} — ${entry.publication}`);
+	const ogDescription = $derived(
+		[entry.year, entry.award, entry.category].filter(Boolean).join(' · ')
+	);
+	const ogImage = $derived.by(() => {
+		const src = entry.images[0] || entry.thumbnail;
+		return src ? new URL(src, page.url.origin).href : '';
+	});
+	const shareBody = $derived(`${SHARE_TEXT}\n${entryUrl}`);
+	const linkedinHref = $derived(
+		`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareBody)}`
+	);
+	const blueskyHref = $derived(
+		`https://bsky.app/intent/compose?text=${encodeURIComponent(shareBody)}`
+	);
+	const xHref = $derived(`https://x.com/intent/tweet?text=${encodeURIComponent(shareBody)}`);
+
 	function fitImage(node: HTMLElement) {
 		if (!(node instanceof HTMLImageElement)) return;
 		const apply = () => {
@@ -50,35 +74,50 @@
 		return () => node.removeEventListener('load', apply);
 	}
 
-	async function share() {
-		const url = window.location.href;
-		if (navigator.share) {
-			await navigator.share({ title: entry.title, url });
-			return;
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(entryUrl);
+			copied = true;
+			clearTimeout(copiedTimer);
+			copiedTimer = setTimeout(() => {
+				copied = false;
+			}, COPIED_MS);
+		} catch {
+			// clipboard blocked or unavailable
 		}
-		await navigator.clipboard.writeText(url);
 	}
 </script>
 
 <svelte:head>
 	<title>{entry.title} — the Archive</title>
+	<meta name="description" content={ogDescription} />
+	<meta property="og:type" content="article" />
+	<meta property="og:site_name" content="SND Archive" />
+	<meta property="og:title" content={ogTitle} />
+	<meta property="og:description" content={ogDescription} />
+	<meta property="og:url" content={entryUrl} />
+	{#if ogImage}
+		<meta property="og:image" content={ogImage} />
+	{/if}
+	<meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+	<meta name="twitter:title" content={ogTitle} />
+	<meta name="twitter:description" content={ogDescription} />
+	{#if ogImage}
+		<meta name="twitter:image" content={ogImage} />
+	{/if}
 </svelte:head>
 
 <article class="page">
 	<aside class="side-panel">
-		<nav class="crumb slug-bold" aria-label="Breadcrumb">
-			<a
-				class="back-link"
+		<nav class="crumb" aria-label="Breadcrumb">
+			<Button
+				variant="filled-dark"
+				animation="arrow-left"
 				href="{resolve('/')}{archiveHref().slice(1)}"
-				style:--icon="{CARETS}px"
 				onclick={back}
 			>
-				<span class="icon carets">
-					<Caret size={CARET} />
-					<Caret size={CARET} />
-				</span>
 				Back to the archive
-			</a>
+			</Button>
 		</nav>
 		<p class="year slug">{entry.year}</p>
 		<AwardFlag award={entry.award} facing="right" />
@@ -137,24 +176,61 @@
 		<div class="share">
 			<button
 				type="button"
-				aria-label="Favorite"
+				class="action"
+				aria-label={favorited ? 'Remove favorite' : 'Favorite'}
 				aria-pressed={favorited}
 				onclick={() => toggleFavorite(entry.id)}
 			>
 				<Heart size={24} filled={favorited} />
 			</button>
-			<button type="button" aria-label="Share" onclick={share}>
-				<Send />
+			<button
+				type="button"
+				class={['action', { copied }]}
+				aria-label={copied ? 'Copied' : 'Share link'}
+				onclick={copyLink}
+			>
+				<Share />
+				<span class="tip slug-bold" aria-hidden="true">
+					<span class="flip-slot">
+						<span class="flip-line front">Share link</span>
+						<span class="flip-line back">Copied</span>
+					</span>
+				</span>
 			</button>
-			<a href="https://www.instagram.com" rel="noreferrer" aria-label="Instagram">
-				<Instagram />
-			</a>
-			<a href="https://www.linkedin.com" rel="noreferrer" aria-label="LinkedIn">
+			<!-- External share composers; resolve() only accepts app routes. -->
+			<!-- eslint-disable svelte/no-navigation-without-resolve -->
+			<a
+				class="action"
+				href={linkedinHref}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="Share on LinkedIn"
+			>
 				<LinkedIn />
+				<span class="tip slug-bold" aria-hidden="true">LinkedIn</span>
 			</a>
-			<a href="https://www.facebook.com" rel="noreferrer" aria-label="Facebook">
-				<Facebook />
+			<a
+				class="action"
+				href={blueskyHref}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="Share on Bluesky"
+			>
+				<Bluesky />
+				<span class="tip slug-bold" aria-hidden="true">Bluesky</span>
 			</a>
+			<a
+				class="action"
+				href={xHref}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="Share on X"
+			>
+				<X />
+				<span class="tip slug-bold" aria-hidden="true">X</span>
+			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			<span class="sr-only" aria-live="polite">{copied ? 'Link copied' : ''}</span>
 		</div>
 	</aside>
 
@@ -181,7 +257,7 @@
 	{#if entry.images.length > 1}
 		<div class="dots" aria-hidden="true">
 			{#each entry.images as image, index (image + index)}
-				<span class:on={index === slide}></span>
+				<span class={{ on: index === slide }}></span>
 			{/each}
 		</div>
 	{/if}
@@ -208,55 +284,8 @@
 		min-height: 0;
 		overflow-y: auto;
 	}
-	.back-link {
-		--menu-ms: 300ms;
-		--menu-ease: cubic-bezier(0.33, 1, 0.68, 1); /* matches cubicOut on the panel */
-		--gap: 2px; /* between word and icon */
-		display: inline-flex;
-		align-items: center;
-		gap: 0;
-		padding: 0;
-		margin: 0 0 20px;
-		font-weight: 600;
-		line-height: 1;
-		color: var(--color-ink);
-		transition: gap var(--menu-ms) var(--menu-ease);
-	}
-
-	.icon {
-		display: flex;
-		justify-content: center;
-		width: 0;
-		overflow: hidden;
-		transition: width var(--menu-ms) var(--menu-ease);
-	}
-
-	.icon :global(svg) {
-		transform: scale(0);
-		transition: transform var(--menu-ms) var(--menu-ease);
-	}
-
-	.carets :global(svg) {
-		rotate: -90deg; /* caret asset points up */
-	}
-
-	.carets :global(svg + svg) {
-		margin-left: -10px; /* overlap the pair into one « mark */
-	}
-
-	.back-link:hover,
-	.back-link:focus-visible {
-		gap: var(--gap);
-	}
-
-	.back-link:hover .icon,
-	.back-link:focus-visible .icon {
-		width: var(--icon);
-	}
-
-	.back-link:hover :global(svg),
-	.back-link:focus-visible :global(svg) {
-		transform: scale(1);
+	.crumb {
+		margin: 0 0 24px;
 	}
 
 	.links dd {
@@ -312,12 +341,87 @@
 	.share {
 		display: flex;
 		align-items: center;
-		gap: 4px;
+		gap: 6px;
 		margin-top: 48px;
 	}
 
-	.share button:hover {
+	.action {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 4px;
+	}
+
+	.action:hover,
+	.action:focus-visible {
 		color: var(--color-accent);
+	}
+
+	.tip {
+		--flip-ease: cubic-bezier(0.21, 1, 0.34, 1);
+		--flip-ms: 0.45s;
+		position: absolute;
+		bottom: calc(100% + 4px);
+		left: 50%;
+		transform: translate(-50%, 3px);
+		color: var(--color-ink);
+		font-size: 12px;
+		line-height: 1.15;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			opacity 0.15s ease,
+			transform 0.15s ease;
+	}
+
+	.action:hover .tip,
+	.action:focus-visible .tip,
+	.action.copied .tip {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+
+	.flip-slot {
+		display: inline-grid;
+		overflow: hidden;
+	}
+
+	.flip-line {
+		grid-area: 1 / 1;
+		justify-self: center;
+		transition: transform var(--flip-ms) var(--flip-ease);
+	}
+
+	.flip-line.back {
+		transform: translateY(130%);
+	}
+
+	.action.copied .flip-line.front {
+		transform: translateY(-130%);
+	}
+
+	.action.copied .flip-line.back {
+		transform: translateY(0);
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tip,
+		.flip-line {
+			transition: none;
+		}
 	}
 
 	.gallery {
