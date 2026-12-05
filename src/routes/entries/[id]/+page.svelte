@@ -26,6 +26,7 @@
 
 	afterNavigate(({ from }) => {
 		fromArchive = from?.url.pathname === '/';
+		slide = 0;
 	});
 
 	onDestroy(() => clearTimeout(copiedTimer));
@@ -247,8 +248,12 @@
 	<section
 		class="gallery"
 		aria-label={entry.title}
-		onscroll={(event) =>
-			(slide = Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
+		onscroll={(event) => {
+			const width = event.currentTarget.clientWidth;
+			if (!width) return;
+			const index = Math.round(event.currentTarget.scrollLeft / width);
+			slide = Math.min(Math.max(index, 0), entry.images.length - 1);
+		}}
 	>
 		{#each entry.images as image, index (image + index)}
 			<div class="slide">
@@ -362,7 +367,6 @@
 		padding: 4px;
 	}
 
-	.action:hover,
 	.action:focus-visible {
 		color: var(--color-teal-darker);
 	}
@@ -385,11 +389,21 @@
 			transform 0.15s ease;
 	}
 
-	.action:hover .tip,
 	.action:focus-visible .tip,
 	.action.copied .tip {
 		opacity: 1;
 		transform: translate(-50%, 0);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.action:hover {
+			color: var(--color-teal-darker);
+		}
+
+		.action:hover .tip {
+			opacity: 1;
+			transform: translate(-50%, 0);
+		}
 	}
 
 	.flip-slot {
@@ -441,9 +455,13 @@
 		/* justify-content: safe center; */
 		gap: 24px;
 		min-height: 0;
-		overflow-y: scroll;
+		overflow-y: auto;
 		scrollbar-width: none; /* this pane scrolls without a bar */
 		container-type: size; /* 100cqw / 100cqh are this pane, inside the padding */
+	}
+
+	.gallery::-webkit-scrollbar {
+		display: none;
 	}
 
 	.gallery img {
@@ -462,7 +480,7 @@
 			100cqw,
 			calc((100cqh - 2 * var(--border-width)) * var(--ratio) + 2 * var(--border-width))
 		); /* full width, or the width that fills the height, border included */
-		max-width: none;
+		max-width: 100cqw;
 		max-height: 100cqh;
 	}
 
@@ -504,6 +522,7 @@
 			padding: 0;
 			border-right: 0;
 			overflow: auto hidden;
+			overscroll-behavior-x: contain;
 			scroll-snap-type: x mandatory;
 			container-type: normal;
 		}

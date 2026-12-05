@@ -36,8 +36,8 @@
 	class={['icon', { filled }]}
 	viewBox="0 0 24 24"
 	aria-hidden="true"
-	style:width={size}
-	style:height={size}
+	style:width="{size}px"
+	style:height="{size}px"
 	style:color
 	{@attach pop}
 >

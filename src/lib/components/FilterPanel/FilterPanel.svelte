@@ -214,10 +214,7 @@
 					type="button"
 					data-clear={param}
 					aria-label={clearLabel}
-					onpointerdown={(event) => {
-						event.preventDefault();
-						clear();
-					}}
+					onmousedown={(event) => event.preventDefault()}
 					onclick={clear}
 				>
 					clear
@@ -463,9 +460,11 @@
 	input[type='text'],
 	input:not([type]),
 	.nested-search {
+		appearance: none;
 		width: 100%;
 		height: var(--field);
 		border: var(--border-width) solid var(--color-ink);
+		border-radius: 0;
 		background: var(--color-paper);
 		padding: 0 8px;
 		font-size: 14px;
@@ -524,18 +523,23 @@
 
 		.pills {
 			position: sticky;
-			top: calc(var(--header-height) + var(--border-width));
+			top: var(--header-height);
 			z-index: 10;
 			display: flex;
 			gap: 8px;
 			margin-inline: calc(-1 * var(--page-gutter)); /* scrolls to the screen edge */
-			padding: 12px var(--page-gutter) calc(12px + var(--border-width));
+			padding: calc(12px + var(--border-width)) var(--page-gutter)
+				calc(12px + var(--border-width));
 			overflow-x: auto;
 			scrollbar-width: none;
 			background:
 				linear-gradient(var(--color-ink), var(--color-ink)) center bottom /
 					calc(100% - 2 * var(--page-gutter)) var(--border-width) no-repeat,
 				var(--color-bg); /* bottom rule inset to the gutter; stays put while pills scroll */
+		}
+
+		.pills::-webkit-scrollbar {
+			display: none;
 		}
 
 		.extra {

@@ -56,6 +56,8 @@
 		appearance: none;
 		position: absolute;
 		inset: 0;
+		width: 100%;
+		height: 100%;
 		margin: 0;
 		border: var(--box-stroke) solid var(--color-ink);
 		border-radius: var(--box-radius);
@@ -70,6 +72,8 @@
 	.tick {
 		position: absolute;
 		inset: var(--box-stroke);
+		width: calc(100% - 2 * var(--box-stroke));
+		height: calc(100% - 2 * var(--box-stroke));
 		display: none;
 		pointer-events: none;
 	}

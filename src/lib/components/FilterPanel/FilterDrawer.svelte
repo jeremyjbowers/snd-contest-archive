@@ -62,6 +62,7 @@
 
 	let scroller: HTMLElement | undefined;
 	let activeLetter = $state('');
+	let cancelFocus: (() => void) | undefined;
 
 	const duration = $derived(prefersReducedMotion.current ? 0 : SLIDE_MS);
 	const selectedSet = $derived(new Set(selected));
@@ -120,9 +121,20 @@
 		};
 	}
 
+	function mountToHost(node: HTMLElement) {
+		const host = node.closest('[data-drawer-host]');
+		if (!host || node.parentNode === host) return;
+		host.appendChild(node);
+		return () => {
+			if (node.parentNode === host) node.remove();
+		};
+	}
+
 	function trackScroller(node: HTMLElement) {
 		scroller = node;
 		return () => {
+			cancelFocus?.();
+			cancelFocus = undefined;
 			scroller = undefined;
 		};
 	}
@@ -132,12 +144,34 @@
 		const target = scroller.querySelector<HTMLElement>(`[data-letter="${CSS.escape(letter)}"]`);
 		if (!target) return;
 		activeLetter = letter;
-		scroller.scrollTo({
-			top: Math.max(0, target.offsetTop - 16),
-			behavior: prefersReducedMotion.current ? 'auto' : 'smooth'
-		});
-		// Place keyboard users at the group heading so Tab enters that letter's options.
-		target.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+		cancelFocus?.();
+		cancelFocus = undefined;
+		const top = Math.max(0, target.offsetTop - 16);
+		const heading = target.querySelector<HTMLElement>('h3');
+		if (prefersReducedMotion.current) {
+			scroller.scrollTop = top;
+			heading?.focus({ preventScroll: true });
+			return;
+		}
+		scroller.scrollTo({ top, behavior: 'smooth' });
+		if (!heading) return;
+		// Focus after smooth scroll settles so Safari does not cancel the scroll.
+		const container = scroller;
+		let done = false;
+		const finish = () => {
+			if (done) return;
+			done = true;
+			clearTimeout(timer);
+			container.removeEventListener('scrollend', finish);
+			if (heading.isConnected) heading.focus({ preventScroll: true });
+		};
+		const timer = setTimeout(finish, 450); // fallback when scrollend is unsupported
+		container.addEventListener('scrollend', finish, { once: true });
+		cancelFocus = () => {
+			done = true;
+			clearTimeout(timer);
+			container.removeEventListener('scrollend', finish);
+		};
 	}
 
 	function onKey(event: KeyboardEvent) {
@@ -151,7 +185,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="stage" aria-hidden={!open}>
+<div class="stage" aria-hidden={!open} {@attach mountToHost}>
 	{#if open}
 		<div
 			class="scrim"
@@ -360,9 +394,11 @@
 	}
 
 	.search {
+		appearance: none;
 		width: 100%;
 		height: 36px;
 		border: var(--border-width) solid var(--color-ink);
+		border-radius: 0;
 		background: var(--color-paper);
 		padding: 0 58px 0 10px;
 		font-size: 14px;

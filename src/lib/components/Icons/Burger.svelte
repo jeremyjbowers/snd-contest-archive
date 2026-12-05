@@ -15,16 +15,16 @@
 <!-- Tabler: menu-2, cropped so the bars are flush to the edges. Bars grow in left to right, bottom first. -->
 <svg
 	class={['icon', { collapsed }]}
-	viewBox="3 0 18 24"
+	viewBox="0 0 18 24"
 	aria-hidden="true"
-	style:width={size * 0.75}
-	style:height={size}
+	style:width="{size * 0.75}px"
+	style:height="{size}px"
 	style:color
 	style:--step="{STEP}ms"
 >
-	<line class="bar top" x1="4" y1="6" x2="20" y2="6" />
-	<line class="bar mid" x1="4" y1="12" x2="20" y2="12" />
-	<line class="bar bot" x1="4" y1="18" x2="20" y2="18" />
+	<line class="bar top" x1="1" y1="6" x2="17" y2="6" />
+	<line class="bar mid" x1="1" y1="12" x2="17" y2="12" />
+	<line class="bar bot" x1="1" y1="18" x2="17" y2="18" />
 </svg>
 
 <style>
@@ -40,7 +40,7 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 		transform-box: view-box;
-		transform-origin: 4px center; /* grows from the left end */
+		transform-origin: 1px 12px; /* grows from the left end */
 		transition: transform var(--menu-ms, 300ms) var(--menu-ease, ease);
 	}
 

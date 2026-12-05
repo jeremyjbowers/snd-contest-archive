@@ -7,8 +7,8 @@
 	class="icon"
 	viewBox="0 0 24 24"
 	aria-hidden="true"
-	style:width={size}
-	style:height={size}
+	style:width="{size}px"
+	style:height="{size}px"
 	style:color
 >
 	<path d="M4 4l11.733 16h4.267l-11.733 -16l-4.267 0" />

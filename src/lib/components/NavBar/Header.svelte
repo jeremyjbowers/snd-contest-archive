@@ -291,25 +291,30 @@
 	}
 
 	.icon.heart :global(svg) {
-		--heart-pop-ease: linear(
-			0,
-			0.35 12%,
-			0.92 26%,
-			1.24 40%,
-			1.3 48%,
-			1.22 57%,
-			1.02 70%,
-			0.95 79%,
-			0.99 90%,
-			1 100%
-		);
+		--heart-pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1); /* fallback when linear() is unsupported */
 		opacity: 0;
 		transition:
 			transform 200ms var(--menu-ease),
 			opacity 160ms ease-out;
 	}
 
-	.nav-link:hover,
+	@supports (animation-timing-function: linear(0, 1)) {
+		.icon.heart :global(svg) {
+			--heart-pop-ease: linear(
+				0,
+				0.35 12%,
+				0.92 26%,
+				1.24 40%,
+				1.3 48%,
+				1.22 57%,
+				1.02 70%,
+				0.95 79%,
+				0.99 90%,
+				1 100%
+			);
+		}
+	}
+
 	.nav-link:focus-visible {
 		gap: var(--gap);
 		padding-inline: var(--pad);
@@ -318,22 +323,44 @@
 		color: var(--color-bg);
 	}
 
-	.nav-link:hover .icon,
 	.nav-link:focus-visible .icon {
 		width: var(--icon);
 	}
 
-	.nav-link:hover :global(svg),
 	.nav-link:focus-visible :global(svg) {
 		transform: scale(1);
 	}
 
-	.nav-link:hover .icon.heart :global(svg),
 	.nav-link:focus-visible .icon.heart :global(svg) {
 		opacity: 1;
 		transition:
 			transform 500ms var(--heart-pop-ease) 50ms,
 			opacity 120ms ease-out 50ms;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.nav-link:hover {
+			gap: var(--gap);
+			padding-inline: var(--pad);
+			margin-left: 0;
+			background-color: var(--color-ink);
+			color: var(--color-bg);
+		}
+
+		.nav-link:hover .icon {
+			width: var(--icon);
+		}
+
+		.nav-link:hover :global(svg) {
+			transform: scale(1);
+		}
+
+		.nav-link:hover .icon.heart :global(svg) {
+			opacity: 1;
+			transition:
+				transform 500ms var(--heart-pop-ease) 50ms,
+				opacity 120ms ease-out 50ms;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -45,12 +45,17 @@ button {
 	cursor: pointer;
 	background: none;
 	border: 0;
+	border-radius: 0;
 	padding: 0;
 }
 
 img {
 	display: block;
 	max-width: 100%;
+}
+
+img[hidden] {
+	display: none;
 }
 
 h1,
@@ -137,7 +142,7 @@ p {
 .title-serif {
 	font-family: var(--font-serif);
 	font-size: 16px;
-	font-weight: 800;
+	font-weight: 700;
 }
 
 /* Numeric years on cards, YearRange, and detail page */

@@ -15,8 +15,8 @@
 	class={['icon', { minus }]}
 	viewBox="0 0 24 24"
 	aria-hidden="true"
-	style:width={size}
-	style:height={size}
+	style:width="{size}px"
+	style:height="{size}px"
 	style:color
 >
 	<line class="bar" x1="6" y1="12" x2="18" y2="12" />
@@ -38,7 +38,7 @@
 
 	.stem {
 		transform-box: view-box;
-		transform-origin: center;
+		transform-origin: 12px 12px;
 		transition: transform 200ms ease;
 	}
 

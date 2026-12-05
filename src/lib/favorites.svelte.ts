@@ -4,8 +4,9 @@ let ids = $state<string[]>([]);
 let ready = $state(false);
 
 export function initFavorites() {
-	if (ready || typeof localStorage === 'undefined') return;
+	if (ready) return;
 	try {
+		if (typeof localStorage === 'undefined') return;
 		const stored = JSON.parse(localStorage.getItem(KEY) ?? '[]');
 		if (Array.isArray(stored)) ids = stored.map(String);
 	} catch {
@@ -15,8 +16,12 @@ export function initFavorites() {
 }
 
 function persist() {
-	if (typeof localStorage === 'undefined') return;
-	localStorage.setItem(KEY, JSON.stringify(ids));
+	try {
+		if (typeof localStorage === 'undefined') return;
+		localStorage.setItem(KEY, JSON.stringify(ids));
+	} catch {
+		// storage blocked or full
+	}
 }
 
 export function favoriteIds() {

@@ -35,7 +35,11 @@
 		event.preventDefault();
 		event.stopPropagation();
 		dragging = thumb;
-		track?.setPointerCapture(event.pointerId);
+		try {
+			track?.setPointerCapture(event.pointerId);
+		} catch {
+			// pointer capture unavailable for synthetic or ended pointers
+		}
 		assign(thumb, yearFromClientX(event.clientX));
 	}
 
@@ -47,8 +51,12 @@
 	function onPointerUp(event: PointerEvent) {
 		if (!dragging) return;
 		dragging = null;
-		if (track?.hasPointerCapture(event.pointerId)) {
-			track.releasePointerCapture(event.pointerId);
+		try {
+			if (track?.hasPointerCapture(event.pointerId)) {
+				track.releasePointerCapture(event.pointerId);
+			}
+		} catch {
+			// pointer capture already released
 		}
 		oncommit?.();
 	}

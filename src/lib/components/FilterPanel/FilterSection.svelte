@@ -1,12 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { slide } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { fade, slide } from 'svelte/transition';
 	import { isMobile } from '$lib/viewport';
 	import Button from '../Button.svelte';
 	import Caret from '../Icons/Caret.svelte';
 	import Reload from '../Icons/Reload.svelte';
 
 	const SLIDE_MS = 150;
+	const SHEET_MS = 250;
 
 	let {
 		title,
@@ -24,10 +27,52 @@
 		children?: Snippet;
 	} = $props();
 
-	const sheet = $props.id();
 	// svelte-ignore state_referenced_locally
-	let open = $state(startsOpen); // initial only; the section remounts to reset
+	let open = $state(startsOpen); // desktop accordion; initial only, remounts to reset
+	let sheetOpen: boolean = $derived(isMobile.current && false); // mobile bottom sheet; closes on breakpoint change
+	let trigger: HTMLButtonElement | undefined;
+
+	const sheetDuration = $derived(prefersReducedMotion.current ? 0 : SHEET_MS);
+
+	$effect(() => {
+		if (!sheetOpen) return;
+		const prev = document.documentElement.style.overflow;
+		document.documentElement.style.overflow = 'hidden'; // blocks iOS background scroll on short sheets
+		return () => {
+			document.documentElement.style.overflow = prev;
+		};
+	});
+
+	function slideUp(_node: HTMLElement, { duration = SHEET_MS }: { duration?: number } = {}) {
+		return {
+			duration,
+			easing: cubicOut,
+			css: (t: number) => `transform: translateY(${(1 - t) * 100}%)`
+		};
+	}
+
+	function mountToBody(node: HTMLElement) {
+		document.body.appendChild(node);
+		return () => {
+			if (node.parentNode === document.body) node.remove();
+		};
+	}
+
+	function closeSheet(restoreFocus = false) {
+		sheetOpen = false;
+		if (restoreFocus && trigger?.isConnected) trigger.focus();
+	}
+
+	function onKey(event: KeyboardEvent) {
+		if (!sheetOpen) return;
+		if (event.key === 'Escape') {
+			event.stopPropagation();
+			closeSheet(true);
+		}
+	}
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 {#snippet body()}
 	{#if before}
@@ -46,12 +91,14 @@
 
 <section class="section" class:open class:active={count > 0}>
 	<button
+		bind:this={trigger}
 		class="submenu-title"
 		type="button"
-		aria-expanded={isMobile.current ? undefined : open}
-		popovertarget={isMobile.current ? sheet : undefined}
+		aria-expanded={isMobile.current ? sheetOpen : open}
+		aria-haspopup={isMobile.current ? 'dialog' : undefined}
 		onclick={() => {
-			if (!isMobile.current) open = !open;
+			if (isMobile.current) sheetOpen = !sheetOpen;
+			else open = !open;
 		}}
 	>
 		<span class="title all-caps-serif">{title}</span>
@@ -63,14 +110,30 @@
 		</span>
 	</button>
 	{#if isMobile.current}
-		<div class="sheet" id={sheet} popover="auto">
-			<div class="sheet-head">
-				<span class="all-caps-serif">{title}</span>
-				<Button variant="outline-dark" popovertarget={sheet} popovertargetaction="hide">
-					Done
-				</Button>
-			</div>
-			{@render body()}
+		<div class="sheet-portal" {@attach mountToBody}>
+			{#if sheetOpen}
+				<div
+					class="sheet-scrim"
+					role="presentation"
+					transition:fade={{ duration: sheetDuration }}
+					onclick={() => closeSheet(false)}
+				></div>
+				<div
+					class="sheet"
+					role="dialog"
+					aria-modal="true"
+					aria-label={title}
+					transition:slideUp={{ duration: sheetDuration }}
+				>
+					<div class="sheet-head">
+						<span class="all-caps-serif">{title}</span>
+						<Button variant="outline-dark" onclick={() => closeSheet(true)}>
+							Done
+						</Button>
+					</div>
+					{@render body()}
+				</div>
+			{/if}
 		</div>
 	{:else if open}
 		<div class="list" transition:slide={{ duration: SLIDE_MS }}>
@@ -125,40 +188,35 @@
 	}
 
 	/* bottom sheet; only rendered on mobile */
+	.sheet-portal {
+		position: fixed;
+		inset: 0;
+		z-index: 40;
+		pointer-events: none;
+	}
+
+	.sheet-scrim {
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+		touch-action: none;
+		pointer-events: auto;
+	}
+
 	.sheet {
+		position: absolute;
 		inset: auto 0 0;
+		display: flex;
+		flex-direction: column;
 		width: 100%;
-		max-width: none;
 		max-height: 75dvh;
-		margin: 0;
 		padding: 0 var(--page-gutter) calc(32px + env(safe-area-inset-bottom));
-		border: 0;
 		border-top: var(--border-width) solid var(--color-ink);
 		background: var(--color-bg);
 		color: var(--color-ink);
 		overflow-y: auto;
 		overscroll-behavior: contain; /* stops the page scrolling behind it */
-		translate: 0 100%;
-		transition:
-			translate 0.25s ease-out,
-			display 0.25s allow-discrete,
-			overlay 0.25s allow-discrete;
-	}
-
-	.sheet:popover-open {
-		display: flex;
-		flex-direction: column;
-		translate: 0 0;
-	}
-
-	@starting-style {
-		.sheet:popover-open {
-			translate: 0 100%;
-		}
-	}
-
-	.sheet::backdrop {
-		background: color-mix(in srgb, var(--color-ink) 30%, transparent);
+		pointer-events: auto;
 	}
 
 	.sheet-head {
@@ -170,12 +228,6 @@
 		justify-content: space-between;
 		padding: 18px 0 14px;
 		background: var(--color-bg);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.sheet {
-			transition: none;
-		}
 	}
 
 	@media (max-width: 800px) {

@@ -94,7 +94,7 @@
 
 <ArchiveView
 	title="Archive"
-	lede="Winners from 40+ years of SND's Creative Competition"
+	lede="Winners from SND's Creative Competition"
 	entries={shown}
 	facets={data.facets}
 	query={data.query}
