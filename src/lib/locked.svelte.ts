@@ -17,8 +17,13 @@ export function isLocked() {
 }
 
 export function initLockedPreview() {
-	if (!dev || typeof localStorage === 'undefined') return;
-	apply(localStorage.getItem(KEY) === '1');
+	if (!dev) return;
+	try {
+		if (typeof localStorage === 'undefined') return;
+		apply(localStorage.getItem(KEY) === '1');
+	} catch {
+		// storage blocked
+	}
 }
 
 export function toggleLockedPreview() {
@@ -32,5 +37,10 @@ function apply(next: boolean) {
 	document.documentElement.classList.toggle('locked', next);
 	if (next) document.documentElement.dataset.archive = 'locked';
 	else delete document.documentElement.dataset.archive;
-	localStorage.setItem(KEY, next ? '1' : '0');
+	try {
+		if (typeof localStorage === 'undefined') return;
+		localStorage.setItem(KEY, next ? '1' : '0');
+	} catch {
+		// storage blocked or full
+	}
 }

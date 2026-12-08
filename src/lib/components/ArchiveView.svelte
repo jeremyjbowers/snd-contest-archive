@@ -37,16 +37,16 @@
 	});
 </script>
 
-<main class="page">
+<main class="page" data-drawer-host>
 	<div class="rail">
 		<div class="kicker">
 			{#if title === 'Archive'}
 				<p class="the">the</p>
 			{/if}
 			<h1 class:favorites={title === 'Favorites'}>{title}</h1>
-			{#if lede}
+			<!-- {#if lede}
 				<p class="lede">{lede}</p>
-			{/if}
+			{/if} -->
 		</div>
 		<FilterPanel {facets} {query} />
 	</div>
@@ -54,7 +54,7 @@
 	<section class="grid" aria-label={gridLabel} bind:this={grid}>
 		<EntryGrid {entries} {queryKey} />
 		{#if !entries.length && empty}
-			<p class="empty">{@render empty()}</p>
+			<div class="empty">{@render empty()}</div>
 		{/if}
 		{@render footer?.()}
 	</section>
@@ -88,7 +88,7 @@
 		margin-bottom: 16px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 2px;
 	}
 
 	.the {
@@ -96,17 +96,15 @@
 		font-style: italic;
 		font-weight: 300;
 		font-size: 20px;
-		text-box-edge: cap alphabetic;
-		text-box-trim: trim-both;
+		line-height: 1;
 	}
 
 	h1 {
 		font-family: var(--font-serif);
 		font-size: clamp(48px, 6vw, 70px);
 		font-weight: 700;
+		line-height: 0.9;
 		letter-spacing: -0.05em;
-		text-box-edge: cap alphabetic;
-		text-box-trim: trim-both;
 	}
 	h1.favorites {
 		font-size: clamp(48px, 6vw, 60px);
@@ -114,10 +112,10 @@
 
 	.lede {
 		font-family: var(--font-sans);
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-size: 14px;
 		font-weight: 200;
-		font-stretch: 83%;
+		font-stretch: 88%;
 	}
 
 	.grid {
@@ -140,7 +138,7 @@
 		place-content: center;
 		padding: 0 24px;
 		text-align: center;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	@media (max-width: 1100px) {

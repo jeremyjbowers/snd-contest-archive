@@ -329,7 +329,7 @@
 
 	.lede {
 		max-width: 68ch;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.filters {
@@ -350,7 +350,7 @@
 	select,
 	button {
 		border: var(--border-width) solid var(--color-ink);
-		background: var(--color-input);
+		background: var(--color-paper);
 		padding: 8px 10px;
 	}
 
@@ -360,12 +360,12 @@
 
 	.export {
 		align-self: end;
-		background: var(--color-input);
+		background: var(--color-paper);
 	}
 
 	.import-note {
 		margin: 0 0 8px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.tally,
@@ -405,7 +405,7 @@
 
 	li {
 		padding: 14px 0;
-		border-top: 1px solid var(--color-chip);
+		border-top: 1px solid var(--color-gray-warm-lighter);
 	}
 
 	.meta {
@@ -417,11 +417,11 @@
 
 	.mapped-flag {
 		margin: 0;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	li.row-done {
-		background: color-mix(in srgb, var(--color-chip) 35%, transparent);
+		background: color-mix(in srgb, var(--color-gray-neutral) 35%, transparent);
 	}
 
 	.count {
@@ -474,7 +474,7 @@
 	}
 
 	dt {
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-size: 12px;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;

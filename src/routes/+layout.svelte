@@ -3,12 +3,12 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import Analytics from '$lib/components/Analytics.svelte';
 	import Header from '$lib/components/NavBar/Header.svelte';
 	import MemberGate from '$lib/components/MemberGate.svelte';
 	import { initArchiveReturn, rememberArchive } from '$lib/archive-return.svelte';
 	import { initFavorites } from '$lib/favorites.svelte';
 	import { initLockedPreview, isLocked } from '$lib/locked.svelte';
-	import { initTheme } from '$lib/theme.svelte';
 	import '$lib/styles/app.css';
 
 	let { children, data } = $props();
@@ -16,7 +16,6 @@
 
 	if (browser) {
 		initFavorites();
-		initTheme();
 	}
 
 	onMount(() => {
@@ -34,15 +33,20 @@
 </script>
 
 <svelte:window onpointerdown={() => (keyboard = false)} onkeydown={onKey} />
+<Analytics />
 
 <svelte:head>
 	<link class="logo" rel="icon" href="/assets/logo.png" />
-	<title>{data.gate && !data.member ? 'Sign in — the Archive' : 'SND Archive'}</title>
+	<title
+		>{data.gate && !data.member && !page.url.pathname.startsWith('/admin')
+			? 'Sign in — the Archive'
+			: 'SND Archive'}</title
+	>
 </svelte:head>
 
 <div class:keyboard class:locked={isLocked()}>
 	<Header />
-	{#if data.gate && !data.member}
+	{#if data.gate && !data.member && !page.url.pathname.startsWith('/admin')}
 		<MemberGate />
 	{:else}
 		{@render children()}

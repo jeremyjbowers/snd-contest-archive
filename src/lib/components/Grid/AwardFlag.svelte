@@ -14,12 +14,17 @@
 		'Award of Excellence': 'A.O.E.'
 	};
 
-	const label = $derived(
-		award.startsWith("World's Best") ? "World's Best" : (SHORT[award] ?? award)
-	);
+	const worldsBest = $derived(award.startsWith("World's Best"));
+	const label = $derived(worldsBest ? "World's Best" : (SHORT[award] ?? award));
 </script>
 
-<span class="slug-bold flag {facing}" class:section={variant === 'section'}>{label}</span>
+<span
+	class="slug-bold flag {facing}"
+	class:section={variant === 'section'}
+	class:worlds-best={variant === 'award' && worldsBest}
+>
+	{label}
+</span>
 
 <style>
 	.flag {
@@ -29,7 +34,7 @@
 		align-items: center;
 		height: 27px;
 		padding: 0 calc(var(--notch) + 8px) 0 8px;
-		background: var(--color-award);
+		background: var(--color-gray-neutral);
 		white-space: nowrap;
 		font-size: 13px;
 		clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
@@ -38,6 +43,10 @@
 	.left {
 		padding: 0 8px 0 calc(var(--notch) + 8px);
 		clip-path: polygon(0 0, var(--notch) 50%, 0 100%, 100% 100%, 100% 0);
+	}
+
+	.flag.worlds-best {
+		background: var(--color-pop);
 	}
 
 	/* ink edge, accent inside, inset 1.5px */
@@ -52,7 +61,7 @@
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: var(--color-accent);
+		background: var(--color-teal);
 		clip-path: polygon(
 			3.72px 1.5px,
 			calc(100% - 1.5px) 1.5px,

@@ -119,7 +119,7 @@
 
 	.lede {
 		max-width: 68ch;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 
 	.more {
@@ -148,7 +148,7 @@
 	input,
 	button {
 		border: var(--border-width) solid var(--color-ink);
-		background: var(--color-input);
+		background: var(--color-paper);
 		padding: 8px 10px;
 	}
 
@@ -167,7 +167,7 @@
 	}
 
 	.scope button {
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-weight: 400;
 	}
 
@@ -197,7 +197,7 @@
 	th,
 	td {
 		padding: 10px 12px 10px 0;
-		border-bottom: 1px solid var(--color-chip);
+		border-bottom: 1px solid var(--color-gray-warm-lighter);
 		text-align: left;
 		vertical-align: top;
 	}
@@ -217,6 +217,6 @@
 	.note {
 		display: block;
 		margin-top: 4px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 	}
 </style>

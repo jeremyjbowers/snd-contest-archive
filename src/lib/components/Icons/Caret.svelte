@@ -3,7 +3,7 @@
 </script>
 
 <!-- Tabler: chevron-up. Points up; rotate the parent to aim it. -->
-<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style:width={size} style:height={size} style:color>
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style:width="{size}px" style:height="{size}px" style:color>
 	<path d="m6 15l6-6l6 6" />
 </svg>
 
@@ -16,7 +16,7 @@
 	path {
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 3;
+		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}

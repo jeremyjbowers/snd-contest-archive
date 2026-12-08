@@ -15,7 +15,11 @@
 		<input
 			type="checkbox"
 			{checked}
-			onchange={(event) => onchange?.(event.currentTarget.checked)}
+			onchange={(event) => {
+				const next = event.currentTarget.checked;
+				event.currentTarget.checked = checked;
+				onchange?.(next);
+			}}
 		/>
 		<!-- Material Symbols: check, traced as a centerline so the stroke matches the border -->
 		<svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
@@ -27,8 +31,7 @@
 
 <style>
 	.label {
-		text-box-edge: cap alphabetic;
-		text-box-trim: trim-both;
+		line-height: 1.25;
 	}
 	.row {
 		--box-size: 16px;
@@ -36,7 +39,7 @@
 		--box-radius: 2px;
 
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 7px;
 		cursor: pointer;
 	}
@@ -46,12 +49,15 @@
 		flex: none;
 		width: var(--box-size);
 		height: var(--box-size);
+		margin-top: 1px; /* aligns 16px box with line 1 of wrapped labels */
 	}
 
 	.box input {
 		appearance: none;
 		position: absolute;
 		inset: 0;
+		width: 100%;
+		height: 100%;
 		margin: 0;
 		border: var(--box-stroke) solid var(--color-ink);
 		border-radius: var(--box-radius);
@@ -60,12 +66,14 @@
 	}
 
 	.box input:checked {
-		background: var(--color-accent);
+		background: var(--color-teal);
 	}
 
 	.tick {
 		position: absolute;
 		inset: var(--box-stroke);
+		width: calc(100% - 2 * var(--box-stroke));
+		height: calc(100% - 2 * var(--box-stroke));
 		display: none;
 		pointer-events: none;
 	}
@@ -84,7 +92,12 @@
 	@media (max-width: 800px) {
 		.row {
 			min-height: 40px; /* finger-sized row */
+			padding-block: 10px;
 			font-size: 16px;
+		}
+
+		.box {
+			margin-top: 2px;
 		}
 	}
 </style>

@@ -45,11 +45,23 @@ function matchesList(selected: string[] | undefined, value: string) {
 	return !selected?.length || selected.includes(value);
 }
 
+const WORLDS_BEST = "World's Best";
+
+function isWorldsBest(award: string) {
+	return /^world['’]s best/i.test(award);
+}
+
+function awardBucket(award: string) {
+	return isWorldsBest(award) ? WORLDS_BEST : award;
+}
+
 /** A selected award matches the flag or any other honor on the same entry. */
 function matchesAnyAward(selected: string[] | undefined, entry: Entry) {
 	if (!selected?.length) return true;
 	const awards = entry.awards?.length ? entry.awards : [entry.award];
-	return selected.some((award) => awards.includes(award));
+	return selected.some((picked) =>
+		awards.some((award) => award === picked || (picked === WORLDS_BEST && isWorldsBest(award)))
+	);
 }
 
 /** Text the main search box matches. Category lines and credited names are included. */
@@ -115,10 +127,7 @@ const AWARD_FILTER_ORDER = [
 	'Award of Excellence',
 	"Judge's Special Recognition",
 	'Best in Show',
-	"World's Best",
-	"World's Best Designer",
-	"World's Best Emerging Designer",
-	"World's Best Designed Finalist"
+	WORLDS_BEST
 ];
 
 function byAwardOrder(values: string[]) {
@@ -139,7 +148,10 @@ export function buildFacets(entries: Entry[]): Facets {
 			...entries.map((entry) => entry.discipline)
 		]),
 		awards: byAwardOrder(
-			unionCanonical(CANONICAL_FACETS.awards, uniqueSorted(entries.map((entry) => entry.award)))
+			unionCanonical(
+				CANONICAL_FACETS.awards,
+				uniqueSorted(entries.map((entry) => awardBucket(entry.award)))
+			)
 		),
 		platforms: uniqueSorted([
 			...CANONICAL_FACETS.platforms,

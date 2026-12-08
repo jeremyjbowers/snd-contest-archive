@@ -35,7 +35,11 @@
 		event.preventDefault();
 		event.stopPropagation();
 		dragging = thumb;
-		track?.setPointerCapture(event.pointerId);
+		try {
+			track?.setPointerCapture(event.pointerId);
+		} catch {
+			// pointer capture unavailable for synthetic or ended pointers
+		}
 		assign(thumb, yearFromClientX(event.clientX));
 	}
 
@@ -47,8 +51,12 @@
 	function onPointerUp(event: PointerEvent) {
 		if (!dragging) return;
 		dragging = null;
-		if (track?.hasPointerCapture(event.pointerId)) {
-			track.releasePointerCapture(event.pointerId);
+		try {
+			if (track?.hasPointerCapture(event.pointerId)) {
+				track.releasePointerCapture(event.pointerId);
+			}
+		} catch {
+			// pointer capture already released
 		}
 		oncommit?.();
 	}
@@ -148,7 +156,7 @@
 	}
 
 	.range {
-		border-top: 2px solid var(--color-accent);
+		border-top: 2px solid var(--color-teal);
 	}
 
 	.knob {
@@ -159,7 +167,7 @@
 		margin-left: -5.5px;
 		border-radius: 50%;
 		background: var(--color-bg);
-		border: 2px solid var(--color-accent);
+		border: 2px solid var(--color-teal);
 		z-index: 1;
 		cursor: grab;
 	}
@@ -180,8 +188,6 @@
 	.year {
 		position: absolute;
 		top: 16px;
-		font-size: 14px;
-		font-weight: 300;
 		transform: translateX(-50%);
 		white-space: nowrap;
 		pointer-events: none;

@@ -94,7 +94,7 @@
 
 <ArchiveView
 	title="Archive"
-	lede="Winners from 40+ years of SND's Creative Competition"
+	lede="Winners from SND's Creative Competition"
 	entries={shown}
 	facets={data.facets}
 	query={data.query}
@@ -125,7 +125,7 @@
 		justify-self: start;
 		max-width: 28em;
 		margin-top: 8px;
-		color: var(--color-muted);
+		color: var(--color-gray-warm);
 		font-family: var(--font-sans);
 		font-size: 13px;
 		font-weight: 400;

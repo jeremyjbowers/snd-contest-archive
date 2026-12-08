@@ -52,3 +52,11 @@ CREATE INDEX IF NOT EXISTS entries_publication_idx ON entries(publication);
 CREATE INDEX IF NOT EXISTS entries_award_idx ON entries(award);
 CREATE UNIQUE INDEX IF NOT EXISTS entries_source_key_idx ON entries(source_key)
 	WHERE source_key IS NOT NULL;
+
+-- Local archive logins. The bootstrap superuser stays in the server environment.
+CREATE TABLE IF NOT EXISTS archive_users (
+	login TEXT PRIMARY KEY,
+	password_hash TEXT NOT NULL,
+	role TEXT NOT NULL,
+	disabled INTEGER NOT NULL DEFAULT 0
+);

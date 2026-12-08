@@ -84,7 +84,7 @@
 
 	.signin:hover,
 	.signin:focus-visible {
-		background: var(--color-accent);
+		background: var(--color-teal);
 		color: var(--color-bg);
 	}
 

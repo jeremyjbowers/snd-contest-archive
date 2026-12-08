@@ -32,6 +32,7 @@
 		<span class="media">
 			{#if entry.thumbnail}
 				<img
+					class={{ print: entry.platform === 'Print' }}
 					src={entry.thumbnail}
 					alt={entry.title}
 					width="328"
@@ -44,7 +45,7 @@
 				/>
 			{/if}
 		</span>
-		<span class="card-info">
+		<div class="card-info">
 			<p
 				class="publication title-serif clip"
 				bind:clientWidth={publicationBox}
@@ -63,7 +64,7 @@
 				<span bind:clientWidth={categoryText}>{entry.category}</span>
 			</p>
 			<p class="year list-sans">{entry.year}</p>
-		</span>
+		</div>
 	</a>
 	<button
 		class="heart"
@@ -102,7 +103,7 @@
 		border: var(--border-width) solid var(--color-ink);
 		overflow: hidden;
 		aspect-ratio: 328 / 271;
-		background: var(--color-chip);
+		background: var(--color-gray-neutral);
 	}
 
 	.media img {
@@ -111,7 +112,12 @@
 		object-fit: cover;
 	}
 
+	.media img.print {
+		object-position: top;
+	}
+
 	.heart {
+		--heart-empty-fill: var(--color-paper);
 		position: absolute;
 		top: 20px;
 		right: 20px;
@@ -152,12 +158,14 @@
 		transition: transform 0.45s ease;
 	}
 
-	.card:hover .clip span {
-		transform: translateX(
-			min(0px, calc(100cqw - 100% - var(--fade) + 0.5em))
-		); /* ends just left of the fade */
-		transition-duration: var(--scroll-ms);
-		transition-timing-function: linear;
+	@media (hover: hover) and (pointer: fine) {
+		.card:hover .clip span {
+			transform: translateX(
+				min(0px, calc(100cqw - 100% - var(--fade) + 0.5em))
+			); /* ends just left of the fade */
+			transition-duration: var(--scroll-ms);
+			transition-timing-function: linear;
+		}
 	}
 
 	.clip::after {
