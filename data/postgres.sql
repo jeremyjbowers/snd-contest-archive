@@ -23,7 +23,14 @@ CREATE TABLE IF NOT EXISTS entries (
 	awards TEXT NOT NULL DEFAULT '[]',
 	citation TEXT,
 	source TEXT,
-	source_key TEXT
+	source_key TEXT,
+	competition TEXT,
+	category_short_display TEXT,
+	design_discipline TEXT,
+	topic_display TEXT,
+	source_parent_category TEXT,
+	source_category TEXT,
+	source_platform TEXT
 );
 
 CREATE TABLE IF NOT EXISTS entry_images (
@@ -53,6 +60,13 @@ ALTER TABLE entries ADD COLUMN IF NOT EXISTS awards TEXT NOT NULL DEFAULT '[]';
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS citation TEXT;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS source TEXT;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_key TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS competition TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS category_short_display TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS design_discipline TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS topic_display TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_parent_category TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_category TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_platform TEXT;
 
 CREATE INDEX IF NOT EXISTS entries_year_idx ON entries(year);
 CREATE INDEX IF NOT EXISTS entries_publication_idx ON entries(publication);
