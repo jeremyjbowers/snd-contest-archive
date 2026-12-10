@@ -63,7 +63,9 @@ test('award force rows drop contact fields and paywall secrets', () => {
 	assert.equal(record.blockReason, null);
 	assert.equal(record.sourceKey, 'af-24337');
 	assert.equal(record.awards[0], 'Award of Excellence');
-	assert.equal(record.category, 'Sports');
+	assert.equal(record.category, 'Page Design');
+	assert.equal(record.subcategory, 'Sports');
+	assert.equal(record.topic, 'Sports');
 	assert.equal(record.discipline, 'News design');
 	assert.equal(record.platform, 'Print');
 	assert.equal(record.credits[0]?.role, 'Designer');
@@ -117,9 +119,11 @@ test('2025 award force categories are topics plus a format, and unjudged rows st
 	);
 	const record = records[0];
 	assert.equal(record.category, 'Health & Science');
-	assert.equal(record.subcategory, 'Single page');
+	assert.equal(record.subcategory, 'Print: Single page');
 	assert.equal(record.discipline, 'Infographics');
 	assert.equal(record.platform, 'Print');
+	assert.equal(record.topic, 'Health');
+	assert.equal(record.sheetPlatform, 'print_newspaper');
 	assert.equal(record.blockReason, 'missing-award');
 	assert.equal(toEntry(record), null);
 });
@@ -189,8 +193,12 @@ test('airtable results carry multiple awards and skip roster tables', () => {
 	const record = dumped.records[0];
 	assert.equal(record?.year, 2025);
 	assert.deepEqual(record?.awards, ["World's Best", 'Gold']);
-	assert.equal(record?.subcategory, 'Single page');
+	assert.equal(record?.category, 'Front Page');
+	assert.equal(record?.subcategory, 'Print: Single page');
 	assert.equal(record?.discipline, 'News design');
+	assert.equal(record?.topic, 'General');
+	assert.equal(record?.designDiscipline, 'page_design');
+	assert.equal(record?.sheetPlatform, 'print_newspaper');
 	assert.equal(record?.citation, 'A strong front.');
 	assert.equal(toEntry(record!)?.description, null);
 	assert.equal(toEntry(record!)?.citation, 'A strong front.');
@@ -534,7 +542,31 @@ shot.png,https://sndcontests.awardsplatform.com/r/file/shot,800 KiB,image/png,,f
 	const winner = await catalog.getEntry('af-50');
 	assert.equal(winner?.award, "World's Best");
 	assert.equal(winner?.awards.includes('Gold'), true);
+	assert.equal(winner?.category, 'Infographics');
+	assert.equal(winner?.subcategory, 'Environment & Science');
 	assert.equal(winner?.discipline, 'Infographics');
+	assert.equal(winner?.platform, 'Digital');
+	assert.equal(winner?.topic, 'Science & environment');
+	const storedClass = await sql.query<{
+		category: string;
+		category_short_display: string;
+		design_discipline: string;
+		platform: string;
+		topic: string;
+		topic_display: string;
+		competition: string;
+	}>(
+		`SELECT category, category_short_display, design_discipline, platform, topic, topic_display, competition
+		 FROM entries WHERE id = $1`,
+		['af-50']
+	);
+	assert.equal(storedClass[0]?.category, 'Infographics');
+	assert.equal(storedClass[0]?.category_short_display, 'Infographics');
+	assert.equal(storedClass[0]?.design_discipline, 'infographics');
+	assert.equal(storedClass[0]?.platform, 'Digital');
+	assert.equal(storedClass[0]?.topic, 'science_environment');
+	assert.equal(storedClass[0]?.topic_display, 'Science & environment');
+	assert.equal(storedClass[0]?.competition, 'SND integrated');
 	assert.equal(winner?.credits[0]?.name, 'Ada Lovelace');
 	assert.equal(await catalog.getEntry('af-51'), null);
 

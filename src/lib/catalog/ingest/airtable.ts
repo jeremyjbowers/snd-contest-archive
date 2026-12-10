@@ -1,5 +1,11 @@
 import { parseAwards } from './awards';
 import { tableDecision } from './airtable-tables';
+import {
+	competitionFor,
+	correctedClassification,
+	loadCorrectedSheet,
+	sheetFields
+} from '../category-sheet';
 import { classifyCategory } from './categories';
 import { parseCreditLine } from './credits';
 import { awardForceKey } from './award-force';
@@ -70,21 +76,42 @@ function fromAirtableRecord(
 	const publication = asText(column(fields, 'Publication'));
 	const company = asText(column(fields, 'Company Publication', 'Company publication'));
 	const year = tableYear ?? yearFromFields(fields);
+	const parent = column(fields, 'Parent category', 'Parent Category', 'General Category Name');
+	const category = column(
+		fields,
+		'Category',
+		'Specific Category Name',
+		'Specific Category',
+		'Category Number',
+		'General Category Name'
+	);
+	const subcategory = column(fields, 'Subcategory');
+	const platformDetail = column(fields, 'Platform - all', 'Print options');
 	const classified = classifyCategory({
 		year,
-		parent: column(fields, 'Parent category', 'Parent Category', 'General Category Name'),
-		category: column(
-			fields,
-			'Category',
-			'Specific Category Name',
-			'Specific Category',
-			'Category Number',
-			'General Category Name'
-		),
-		subcategory: column(fields, 'Subcategory'),
+		parent,
+		category,
+		subcategory,
 		platform: column(fields, 'Platform', 'Platform - all'),
 		platformDefault
 	});
+	const corrected = correctedClassification(
+		loadCorrectedSheet(),
+		{
+			year,
+			competition: competitionFor({
+				year,
+				tableName: dump.tableName,
+				baseName: dump.baseName,
+				platformDefault
+			}),
+			parent: asText(parent),
+			category: asText(category),
+			subcategory: asText(subcategory),
+			platformDetail: asText(platformDetail)
+		},
+		classified
+	);
 	const links = [...linkAssets(fields), ...markdownLinks(fields), ...workPreviews(fields)];
 	const sourceKey = entryId ? awardForceKey(entryId) : `at-${record.id}`;
 	const assets = links.map((asset, index) => ({ ...asset, sourceKey, origin, sortOrder: index }));
@@ -116,7 +143,15 @@ function fromAirtableRecord(
 			emergingDesigner: false,
 			entryStatus: null,
 			moderationStatus: null,
-			...applyClassification(classified)
+			...applyClassification({
+				...classified,
+				category: corrected.category,
+				subcategory: corrected.subcategory,
+				discipline: corrected.discipline,
+				platform: corrected.platform,
+				topic: corrected.topic
+			}),
+			...sheetFields(corrected.sheet)
 		})
 	};
 }

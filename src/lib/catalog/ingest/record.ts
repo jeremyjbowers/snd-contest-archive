@@ -52,6 +52,20 @@ export type SubmissionRecord = {
 	moderationStatus: string | null;
 	usedFallbackDiscipline: boolean;
 	blockReason: string | null;
+	/**
+	 * Corrected 2020–2025 sheet columns. Empty when this class is not on that sheet.
+	 * Contact fields never belong here.
+	 */
+	competition?: string | null;
+	sheetCategory?: string | null;
+	categoryShortDisplay?: string | null;
+	designDiscipline?: string | null;
+	topicDisplay?: string | null;
+	sheetPlatform?: string | null;
+	sheetTopic?: string | null;
+	sourceParent?: string | null;
+	sourceCategory?: string | null;
+	sourcePlatform?: string | null;
 };
 
 const DURABLE_IMAGE = /\.(png|jpe?g|gif|webp)(\?|$)/i;
@@ -213,7 +227,17 @@ export function mergeRecords(
 		emergingDesigner: existing.emergingDesigner || incoming.emergingDesigner,
 		entryStatus: incoming.entryStatus ?? existing.entryStatus,
 		moderationStatus: incoming.moderationStatus ?? existing.moderationStatus,
-		usedFallbackDiscipline: incoming.usedFallbackDiscipline && existing.usedFallbackDiscipline
+		usedFallbackDiscipline: incoming.usedFallbackDiscipline && existing.usedFallbackDiscipline,
+		competition: incoming.competition ?? existing.competition,
+		sheetCategory: incoming.sheetCategory ?? existing.sheetCategory,
+		categoryShortDisplay: incoming.categoryShortDisplay ?? existing.categoryShortDisplay,
+		designDiscipline: incoming.designDiscipline ?? existing.designDiscipline,
+		topicDisplay: incoming.topicDisplay ?? existing.topicDisplay,
+		sheetPlatform: incoming.sheetPlatform ?? existing.sheetPlatform,
+		sheetTopic: incoming.sheetTopic ?? existing.sheetTopic,
+		sourceParent: incoming.sourceParent ?? existing.sourceParent,
+		sourceCategory: incoming.sourceCategory ?? existing.sourceCategory,
+		sourcePlatform: incoming.sourcePlatform ?? existing.sourcePlatform
 	});
 }
 
