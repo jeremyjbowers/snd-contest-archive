@@ -1,3 +1,4 @@
+import { publicPlatform } from './category-sheet';
 import type { Access, Credit, Entry } from './types';
 
 /** Read the JSON `awards` column, falling back to the single flag value. */
@@ -28,17 +29,19 @@ export function entryFromRow(
 	const award = String(row.award ?? '');
 	const url = row.url ? String(row.url) : ''; // the first link, when no others are passed
 	const thumbnail = String(row.thumbnail ?? '');
+	const shortCategory = textOrEmpty(row.category_short_display);
+	const topicDisplay = textOrEmpty(row.topic_display);
 	return {
 		id: String(row.id),
 		title: String(row.title),
 		publication: String(row.publication),
 		year: Number(row.year),
 		award,
-		category: String(row.category),
+		category: shortCategory || String(row.category),
 		subcategory: row.subcategory ? String(row.subcategory) : null,
 		discipline: String(row.discipline),
-		platform: String(row.platform),
-		topic: row.topic ? String(row.topic) : null,
+		platform: publicPlatform(String(row.platform ?? ''), String(row.platform ?? '')),
+		topic: topicDisplay || (row.topic ? String(row.topic) : null),
 		description: row.description ? String(row.description) : null,
 		citation: row.citation ? String(row.citation) : null,
 		links: links.length ? links : url ? [url] : [],
@@ -51,4 +54,8 @@ export function entryFromRow(
 		multiWinner: Number(row.multi_winner) === 1,
 		access: row.access === 'member' ? 'member' : ('public' as Access)
 	};
+}
+
+function textOrEmpty(value: unknown): string {
+	return value == null ? '' : String(value).trim();
 }

@@ -140,9 +140,11 @@ async function upsertEntry(sql: Sql, entry: Entry, record: SubmissionRecord) {
 		`INSERT INTO entries (
 			id, title, publication, year, award, category, subcategory, discipline, platform, topic,
 			description, url, thumbnail, student, non_editorial, multi_winner, access, awards, citation,
-			source, source_key
+			source, source_key, competition, category_short_display, design_discipline, topic_display,
+			source_parent_category, source_category, source_platform
 		) VALUES (
-			$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21
+			$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,
+			$22,$23,$24,$25,$26,$27,$28
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			title = EXCLUDED.title,
@@ -164,18 +166,25 @@ async function upsertEntry(sql: Sql, entry: Entry, record: SubmissionRecord) {
 			awards = EXCLUDED.awards,
 			citation = EXCLUDED.citation,
 			source = EXCLUDED.source,
-			source_key = EXCLUDED.source_key`,
+			source_key = EXCLUDED.source_key,
+			competition = EXCLUDED.competition,
+			category_short_display = EXCLUDED.category_short_display,
+			design_discipline = EXCLUDED.design_discipline,
+			topic_display = EXCLUDED.topic_display,
+			source_parent_category = EXCLUDED.source_parent_category,
+			source_category = EXCLUDED.source_category,
+			source_platform = EXCLUDED.source_platform`,
 		[
 			entry.id,
 			entry.title,
 			entry.publication,
 			entry.year,
 			entry.award,
-			entry.category,
+			record.sheetCategory || entry.category,
 			entry.subcategory,
 			entry.discipline,
-			entry.platform,
-			entry.topic,
+			record.sheetPlatform || entry.platform,
+			record.sheetTopic ?? entry.topic,
 			entry.description,
 			entry.links[0] ?? null,
 			entry.thumbnail,
@@ -186,7 +195,14 @@ async function upsertEntry(sql: Sql, entry: Entry, record: SubmissionRecord) {
 			JSON.stringify(entry.awards),
 			entry.citation,
 			record.source,
-			record.sourceKey
+			record.sourceKey,
+			record.competition ?? null,
+			record.categoryShortDisplay ?? null,
+			record.designDiscipline ?? null,
+			record.topicDisplay ?? null,
+			record.sourceParent ?? null,
+			record.sourceCategory ?? null,
+			record.sourcePlatform ?? null
 		]
 	);
 	await sql.query('DELETE FROM credits WHERE entry_id = $1', [entry.id]);

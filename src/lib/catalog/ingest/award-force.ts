@@ -1,4 +1,5 @@
 import { parseAwards } from './awards';
+import { correctedClassification, loadCorrectedSheet, sheetFields } from '../category-sheet';
 import { classifyCategory } from './categories';
 import { parseCreditLine } from './credits';
 import {
@@ -63,6 +64,17 @@ function fromAwardForceRow(
 		platform: column(row, 'Platform'),
 		printOptions: column(row, 'Print options')
 	});
+	const corrected = correctedClassification(
+		loadCorrectedSheet(),
+		{
+			year,
+			competition: year != null && year >= 2024 ? 'SND integrated' : null,
+			parent: asText(parent),
+			category: asText(category),
+			platformDetail: asText(column(row, 'Print options', 'Platform - all'))
+		},
+		classified
+	);
 	const student = classified.student || checked(column(row, 'Student or school publication'));
 	const links = publicLinks(row);
 	const fileAssets = fileLocators(row);
@@ -94,7 +106,16 @@ function fromAwardForceRow(
 		emergingDesigner: checked(column(row, 'Emerging designer')),
 		entryStatus: textOrNull(column(row, 'Entry status')),
 		moderationStatus: textOrNull(column(row, 'Moderation status')),
-		...applyClassification({ ...classified, student })
+		...applyClassification({
+			...classified,
+			category: corrected.category,
+			subcategory: corrected.subcategory,
+			discipline: corrected.discipline,
+			platform: corrected.platform,
+			topic: corrected.topic,
+			student
+		}),
+		...sheetFields(corrected.sheet)
 	});
 
 	return { record, assets };

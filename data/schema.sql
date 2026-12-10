@@ -23,7 +23,14 @@ CREATE TABLE IF NOT EXISTS entries (
 	awards TEXT NOT NULL DEFAULT '[]',
 	citation TEXT,
 	source TEXT,
-	source_key TEXT
+	source_key TEXT,
+	competition TEXT,
+	category_short_display TEXT,
+	design_discipline TEXT,
+	topic_display TEXT,
+	source_parent_category TEXT,
+	source_category TEXT,
+	source_platform TEXT
 );
 
 CREATE TABLE IF NOT EXISTS entry_images (
