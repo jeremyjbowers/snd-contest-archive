@@ -114,3 +114,19 @@ test("World's Best awards collapse into one filter option and match every varian
 		['wb', 'designer', 'emerging', 'finalist']
 	);
 });
+
+test('category facets and filters use categoryShortDisplay when present', () => {
+	const items = [
+		entry({ id: 'front', category: 'Newspaper: Front Page', categoryShortDisplay: 'Front Page' }),
+		entry({ id: 'legacy', category: 'News', categoryShortDisplay: null })
+	];
+	assert.deepEqual(buildFacets(items).categories, ['Front Page', 'News']);
+	assert.deepEqual(
+		filterEntries(items, { categories: ['Front Page'] }).map((row) => row.id),
+		['front']
+	);
+	assert.deepEqual(
+		filterEntries(items, { categories: ['Newspaper: Front Page'] }).map((row) => row.id),
+		[]
+	);
+});

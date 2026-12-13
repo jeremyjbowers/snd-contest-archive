@@ -12,6 +12,7 @@
 	const ROW_STEP = 90; // ms; the next row waits this long
 	const SPREAD = 180; // cap so a full screen of cards doesn't drag the filter
 	const JITTER = 20; // ms either way; smaller than half a column step, so neighbors keep their order
+	const EAGER_COUNT = 12; // first screenful of cards fetches immediately on filter
 
 	let { entries, queryKey }: { entries: EntrySummary[]; queryKey: string } = $props();
 
@@ -128,9 +129,9 @@
 	}
 </script>
 
-{#each entries as entry (entry.id)}
+{#each entries as entry, index (entry.id)}
 	<div class="frame" animate:move in:enter out:leave>
-		<EntryCard {entry} />
+		<EntryCard {entry} eager={index < EAGER_COUNT} />
 	</div>
 {/each}
 

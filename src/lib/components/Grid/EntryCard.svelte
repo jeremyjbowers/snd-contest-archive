@@ -9,12 +9,17 @@
 	const FADE_GAP = 16; // fade width minus the 0.5em lead, in px (1em at 16px)
 	const CATEGORY_GAP = 15; // same lead at list-sans 15px
 
-	let { entry }: { entry: EntrySummary } = $props();
+	let { entry, eager = false }: { entry: EntrySummary; eager?: boolean } = $props();
 
 	let publicationBox = $state(0);
 	let publicationText = $state(0);
 	let categoryBox = $state(0);
 	let categoryText = $state(0);
+	let loaded = $state(false);
+
+	function watchLoad(node: HTMLImageElement) {
+		if (node.complete && node.naturalWidth > 0) loaded = true;
+	}
 
 	const favorited = $derived(isFavorite(entry.id));
 	const href = $derived(resolve('/entries/[id]', { id: entry.id }));
@@ -32,13 +37,15 @@
 		<span class="media">
 			{#if entry.thumbnail}
 				<img
-					class={{ print: entry.platform === 'Print' }}
+					class={{ print: entry.platform === 'Print', loaded }}
 					src={entry.thumbnail}
 					alt={entry.title}
 					width="328"
 					height="271"
-					loading="lazy"
+					loading={eager ? 'eager' : 'lazy'}
 					decoding="async"
+					{@attach watchLoad}
+					onload={() => (loaded = true)}
 					onerror={(event) => {
 						if (event.currentTarget instanceof HTMLImageElement) event.currentTarget.hidden = true;
 					}}
@@ -61,7 +68,9 @@
 				bind:clientWidth={categoryBox}
 				style:--scroll-ms="{categoryScrollMs}ms"
 			>
-				<span bind:clientWidth={categoryText}>{entry.category}</span>
+				<span bind:clientWidth={categoryText}
+					>{entry.categoryShortDisplay || entry.category}</span
+				>
 			</p>
 			<p class="year list-sans">{entry.year}</p>
 		</div>
@@ -110,6 +119,12 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+
+	.media img.loaded {
+		opacity: 1;
 	}
 
 	.media img.print {
@@ -159,6 +174,10 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
+		.heart:not([aria-pressed='true']):hover {
+			color: var(--color-teal-darker);
+		}
+
 		.card:hover .clip span {
 			transform: translateX(
 				min(0px, calc(100cqw - 100% - var(--fade) + 0.5em))
@@ -180,7 +199,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.clip span {
+		.clip span,
+		.media img {
 			transition: none;
 		}
 	}

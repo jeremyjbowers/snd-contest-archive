@@ -31,7 +31,9 @@
 
 <style>
 	.label {
+		min-width: 0;
 		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 	.row {
 		--box-size: 16px;
@@ -41,6 +43,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 7px;
+		min-width: 0;
 		cursor: pointer;
 	}
 
@@ -91,8 +94,8 @@
 
 	@media (max-width: 800px) {
 		.row {
-			min-height: 40px; /* finger-sized row */
-			padding-block: 10px;
+			min-height: 32px;
+			padding-block: 5px;
 			font-size: 16px;
 		}
 

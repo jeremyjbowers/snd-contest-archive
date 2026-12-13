@@ -42,6 +42,7 @@
 	let categorySearch = $state('');
 	let topicSearch = $state('');
 	let extraOpen = $state(false);
+	let searchSheetOpen = $state(false);
 	let activeDrawer = $state<DrawerKind | null>(null);
 	let lastDrawer = $state<DrawerKind>('org'); // holds drawer content steady during exit slide
 	let drawerSearch = $state('');
@@ -202,7 +203,17 @@
 				aria-label={label}
 				enterkeyhint="search"
 				oninput={(event) => set(event.currentTarget.value)}
-				onkeydown={(event) => event.key === 'Enter' && commit()}
+				onkeydown={(event) => {
+					if (event.key !== 'Enter') return;
+					if (isMobile.current) {
+						event.preventDefault();
+						event.currentTarget.blur(); // dismiss phone keyboard
+						commit();
+						searchSheetOpen = false;
+						return;
+					}
+					commit();
+				}}
 				onblur={(event) => {
 					if (leavingToClear(event)) return;
 					commit();
@@ -217,7 +228,7 @@
 					onmousedown={(event) => event.preventDefault()}
 					onclick={clear}
 				>
-					clear
+					<span class="clear-icon"><PlusMinus size={18} /></span>
 				</button>
 			{/if}
 		</div>
@@ -238,7 +249,11 @@
 
 	<div class="pills">
 		{#if isMobile.current}
-			<FilterSection title="Search" count={activeQuery.q ? 1 : 0}>
+			<FilterSection
+				title="Search"
+				count={activeQuery.q ? 1 : 0}
+				bind:sheetOpen={searchSheetOpen}
+			>
 				{@render searchField()}
 			</FilterSection>
 		{:else}
@@ -307,10 +322,12 @@
 					title="Organization"
 					startsOpen={false}
 					count={activeQuery.organizations.length}
-					onreset={() => {
-						orgSearch = '';
-						resetParam('org');
-					}}
+					onreset={isMobile.current
+						? undefined
+						: () => {
+								orgSearch = '';
+								resetParam('org');
+							}}
 				>
 					{#snippet before()}
 						<input
@@ -326,10 +343,18 @@
 						sourceCount={facets.organizations.length}
 						filter={orgSearch}
 						pinChecked
+						grouped={isMobile.current}
+						ignoreLeadingThe
 						sample={isMobile.current ? undefined : orgSample}
 						selected={activeQuery.organizations}
 						browsing={!isMobile.current && activeDrawer === 'org'}
 						onbrowse={isMobile.current ? undefined : (trigger) => openDrawer('org', trigger)}
+						onreset={isMobile.current
+							? () => {
+									orgSearch = '';
+									resetParam('org');
+								}
+							: undefined}
 						onselect={(value) => toggle('org', value)}
 					/>
 				</FilterSection>
@@ -357,7 +382,7 @@
 						sourceCount={facets.topics.length}
 						filter={topicSearch}
 						pinChecked
-						showAll={!isMobile.current}
+						showAll
 						selected={activeQuery.topics}
 						onselect={(value) => toggle('topic', value)}
 					/>
@@ -367,10 +392,12 @@
 					title="Category"
 					startsOpen={false}
 					count={activeQuery.categories.length}
-					onreset={() => {
-						categorySearch = '';
-						resetParam('category');
-					}}
+					onreset={isMobile.current
+						? undefined
+						: () => {
+								categorySearch = '';
+								resetParam('category');
+							}}
 				>
 					{#snippet before()}
 						<input
@@ -386,10 +413,17 @@
 						sourceCount={facets.categories.length}
 						filter={categorySearch}
 						pinChecked
+						grouped={isMobile.current}
 						sample={isMobile.current ? undefined : categorySample}
 						selected={activeQuery.categories}
 						browsing={!isMobile.current && activeDrawer === 'category'}
 						onbrowse={isMobile.current ? undefined : (trigger) => openDrawer('category', trigger)}
+						onreset={isMobile.current
+							? () => {
+									categorySearch = '';
+									resetParam('category');
+								}
+							: undefined}
 						onselect={(value) => toggle('category', value)}
 					/>
 				</FilterSection>
@@ -476,25 +510,40 @@
 	}
 
 	.field {
+		--field: 32px; /* defined here too so portaled mobile sheets inherit it */
 		position: relative;
+		flex: none;
 	}
 
 	.field:has(.clear) input {
-		padding-right: 58px;
+		padding-right: var(--field);
 	}
 
 	.clear {
 		position: absolute;
 		top: var(--border-width);
 		right: var(--border-width);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: calc(var(--field) - 2 * var(--border-width));
 		height: calc(var(--field) - 2 * var(--border-width));
-		padding: 0 8px;
+		padding: 0;
 		color: var(--color-gray-warm);
-		font-size: 14px;
-		font-weight: 300;
+	}
+
+	.clear:hover {
+		color: var(--color-ink);
+	}
+
+	.clear-icon {
+		display: flex;
+		transform: rotate(45deg);
 	}
 
 	.nested-search {
+		--field: 32px;
+		flex: none;
 		margin-bottom: 10px;
 	}
 
@@ -513,8 +562,12 @@
 
 	@media (max-width: 800px) {
 		.panel {
-			--field: 40px;
 			display: contents; /* lets .pills stick for the whole page, not just the rail */
+		}
+
+		.field,
+		.nested-search {
+			--field: 34px;
 		}
 
 		.search-block {

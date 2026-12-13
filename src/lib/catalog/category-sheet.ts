@@ -149,7 +149,14 @@ export function lookupCorrectedCategory(
 		const chosen = onlyOne(hits);
 		if (chosen) return chosen;
 	}
-	return null;
+
+	// A coded source category names one sheet row. A blank or wrong parent still uses it.
+	if (category) {
+		const bySourceCategory = onlyOne(pool.filter((row) => same(row.source_category, category)));
+		if (bySourceCategory) return bySourceCategory;
+	}
+
+	return laPresseRow(pool, parent, category, detail);
 }
 
 /**
@@ -389,6 +396,48 @@ function competitionOk(row: RemappedCategory, competition: string | null | undef
 	const wanted = clean(competition);
 	if (!wanted) return true;
 	return same(row.competition, wanted);
+}
+
+/**
+ * 2025 entries that stored the section name in both source fields and the
+ * format on source platform. Only the La Presse sheet rows qualify.
+ */
+function laPresseRow(
+	pool: RemappedCategory[],
+	parent: string,
+	category: string,
+	detail: string
+): RemappedCategory | null {
+	if (!parent || !detail) return null;
+	if (category && !same(category, parent)) return null;
+	const format = platformFormat(detail);
+	const medium = platformMedium(detail);
+	if (!format) return null;
+	return onlyOne(
+		pool.filter((row) => {
+			const source = norm(row.source_category);
+			return (
+				same(row.source_parent_category, parent) &&
+				source.includes('lapresse') &&
+				source.includes(format) &&
+				(!medium || same(row.platform, medium) || same(row.source_platform, medium))
+			);
+		})
+	);
+}
+
+function platformFormat(detail: string): string {
+	const text = norm(detail);
+	const colon = text.lastIndexOf(':');
+	const format = (colon >= 0 ? text.slice(colon + 1) : text).trim();
+	return format.endsWith('s') ? format.slice(0, -1) : format;
+}
+
+function platformMedium(detail: string): string {
+	const text = norm(detail);
+	const colon = text.indexOf(':');
+	if (colon < 0) return '';
+	return text.slice(0, colon).trim();
 }
 
 function exactPair(row: RemappedCategory, parent: string, category: string): boolean {

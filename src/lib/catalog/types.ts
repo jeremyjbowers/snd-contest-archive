@@ -21,6 +21,7 @@ export type Entry = {
 	year: number;
 	award: string;
 	category: string;
+	categoryShortDisplay?: string | null;
 	subcategory: string | null;
 	discipline: string;
 	platform: string;

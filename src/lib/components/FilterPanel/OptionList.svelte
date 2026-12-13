@@ -1,8 +1,13 @@
 <script lang="ts">
 	import Caret from '../Icons/Caret.svelte';
+	import Reload from '../Icons/Reload.svelte';
 	import CheckboxRow from './CheckboxRow.svelte';
 
 	const LIMIT = 7; // awards list is longest that we show in full
+	const LETTERS = [
+		'#', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+		'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
+	] as const;
 
 	let {
 		items,
@@ -10,30 +15,82 @@
 		onselect,
 		pinChecked = false,
 		showAll = false,
+		grouped = false,
+		ignoreLeadingThe = false,
 		filter = '',
 		sourceCount,
 		sample,
 		browsing = false,
-		onbrowse
+		onbrowse,
+		onreset
 	}: {
 		items: string[];
 		selected: string[];
 		onselect: (value: string) => void;
 		pinChecked?: boolean;
 		showAll?: boolean;
+		grouped?: boolean;
+		ignoreLeadingThe?: boolean;
 		filter?: string;
 		sourceCount?: number;
 		sample?: string[];
 		browsing?: boolean;
 		onbrowse?: (trigger: HTMLButtonElement) => void;
+		onreset?: () => void;
 	} = $props();
 
 	let clicks = $state(0); // 1 = next chunk in the rail, 2+ = that chunk scrolls
 	let box = $state(0); // row-list height after the first expansion
 	let cap = $state(0);
 	let hold = $state(0); // list height before a search narrows it
+	let listEl: HTMLElement | undefined;
+
+	function trackList(node: HTMLElement) {
+		listEl = node;
+		return () => {
+			if (listEl === node) listEl = undefined;
+		};
+	}
 
 	const filtering = $derived(filter.trim().length > 0);
+
+	function sortKey(label: string) {
+		return ignoreLeadingThe ? label.replace(/^the\s+/i, '') : label;
+	}
+
+	function bucketOf(label: string) {
+		const clean = sortKey(label).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+		const first = clean[0]?.toUpperCase() ?? '';
+		return first >= 'A' && first <= 'Z' ? first : '#';
+	}
+
+	const pinnedSelected = $derived(
+		grouped && pinChecked ? [...selected].reverse().filter((item) => items.includes(item)) : []
+	);
+
+	const alphaGroups = $derived.by(() => {
+		if (!grouped) return [];
+		const buckets: Record<string, string[]> = {};
+		for (const item of items) {
+			const letter = bucketOf(item);
+			(buckets[letter] ??= []).push(item);
+		}
+		const result: { letter: string; items: string[] }[] = [];
+		for (const letter of LETTERS) {
+			const list = buckets[letter];
+			if (!list) continue;
+			list.sort((a, b) =>
+				sortKey(a).localeCompare(sortKey(b), undefined, { sensitivity: 'base', numeric: true })
+			);
+			result.push({ letter, items: list });
+		}
+		return result;
+	});
+
+	function jumpTo(letter: string) {
+		const target = listEl?.querySelector<HTMLElement>(`[data-letter="${CSS.escape(letter)}"]`);
+		target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
 
 	function remember(node: HTMLElement) {
 		const observer = new ResizeObserver(() => {
@@ -89,41 +146,82 @@
 	}
 </script>
 
-<div class="block">
-	{#if onbrowse && fullCount > LIMIT}
-		<button
-			type="button"
-			class={['browse slug', { active: browsing }]}
-			aria-haspopup="dialog"
-			aria-expanded={browsing}
-			onclick={(event) => onbrowse(event.currentTarget)}
+<div class="block" {@attach trackList}>
+	{#if grouped}
+		{#if alphaGroups.length > 1}
+			<nav class="alpha-index" aria-label="Jump to letter">
+				{#each alphaGroups as group (group.letter)}
+					<button type="button" class="letter-btn" onclick={() => jumpTo(group.letter)}>
+						{group.letter}
+					</button>
+				{/each}
+			</nav>
+		{/if}
+		{#if onreset}
+			<button type="button" class="reset slug" onclick={onreset}>
+				<Reload size={14} flip />
+				Reset
+			</button>
+		{/if}
+		{#if pinnedSelected.length}
+			<div class="options pinned">
+				{#each pinnedSelected as item (item)}
+					<CheckboxRow label={item} checked={true} onchange={() => onselect(item)} />
+				{/each}
+			</div>
+		{/if}
+		<div class="alpha-groups">
+			{#each alphaGroups as group (group.letter)}
+				<div class="alpha-group" data-letter={group.letter}>
+					<h3 class="alpha-head slug">{group.letter}</h3>
+					<div class="options">
+						{#each group.items as item (item)}
+							<CheckboxRow
+								label={item}
+								checked={selected.includes(item)}
+								onchange={() => onselect(item)}
+							/>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</div>
+	{:else}
+		{#if onbrowse && fullCount > LIMIT}
+			<button
+				type="button"
+				class={['browse slug', { active: browsing }]}
+				aria-haspopup="dialog"
+				aria-expanded={browsing}
+				onclick={(event) => onbrowse(event.currentTarget)}
+			>
+				Browse all
+				<span class="browse-caret"><Caret size={14} /></span>
+			</button>
+		{/if}
+		<div
+			class={['options', { scroll: scrollable, locked: !onbrowse && filtering && hold > 0 }]}
+			data-filtering={filtering ? '' : undefined}
+			style:--cap={cap}
+			style:--hold={hold}
+			{@attach remember}
+			bind:clientHeight={box}
 		>
-			Browse all
-			<span class="browse-caret"><Caret size={14} /></span>
-		</button>
-	{/if}
-	<div
-		class={['options', { scroll: scrollable, locked: !onbrowse && filtering && hold > 0 }]}
-		data-filtering={filtering ? '' : undefined}
-		style:--cap={cap}
-		style:--hold={hold}
-		{@attach remember}
-		bind:clientHeight={box}
-	>
-		{#each shown as item (item)}
-			<CheckboxRow label={item} checked={selected.includes(item)} onchange={() => onselect(item)} />
-		{/each}
-	</div>
-	{#if !onbrowse && !showAll && fullCount > LIMIT && (filtering || more || clicks > 0)}
-		<button
-			type="button"
-			class="more slug"
-			aria-expanded={clicks > 0}
-			disabled={filtering}
-			onclick={openMore}
-		>
-			{more || (filtering && clicks === 0) ? 'See more' : 'See less'}
-		</button>
+			{#each shown as item (item)}
+				<CheckboxRow label={item} checked={selected.includes(item)} onchange={() => onselect(item)} />
+			{/each}
+		</div>
+		{#if !onbrowse && !showAll && fullCount > LIMIT && (filtering || more || clicks > 0)}
+			<button
+				type="button"
+				class="more slug"
+				aria-expanded={clicks > 0}
+				disabled={filtering}
+				onclick={openMore}
+			>
+				{more || (filtering && clicks === 0) ? 'See more' : 'See less'}
+			</button>
+		{/if}
 	{/if}
 </div>
 
@@ -179,6 +277,64 @@
 
 	.more:disabled {
 		opacity: 1;
+	}
+
+	.alpha-index {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+		margin-bottom: 10px;
+		padding-bottom: 8px;
+		border-bottom: var(--border-width) solid var(--color-gray-neutral);
+	}
+
+	.letter-btn {
+		min-width: 24px;
+		height: 24px;
+		padding: 0 4px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--color-gray-warm);
+	}
+
+	.letter-btn:hover,
+	.letter-btn:active {
+		color: var(--color-ink);
+	}
+
+	.reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		align-self: flex-start;
+		margin-bottom: 6px;
+		padding-block: 6px;
+		color: var(--color-gray-warm);
+	}
+
+	.reset:hover {
+		color: var(--color-ink);
+	}
+
+	.pinned {
+		padding-bottom: 8px;
+		margin-bottom: 8px;
+		border-bottom: var(--border-width) solid var(--color-gray-neutral);
+	}
+
+	.alpha-groups {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.alpha-group {
+		scroll-margin-top: 64px; /* clears sticky mobile sheet header */
+	}
+
+	.alpha-head {
+		margin: 0 0 4px;
+		color: var(--color-gray-warm);
 	}
 
 	@media (max-width: 800px) {

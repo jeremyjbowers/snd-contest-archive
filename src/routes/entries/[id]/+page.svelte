@@ -126,7 +126,6 @@
 		<!-- {#if entry.awards.length > 1}
 			<p class="also">{entry.awards.filter((item) => item !== entry.award).join(' · ')}</p>
 		{/if} -->
-		{console.log(entry)}
 		<h1>{entry.publication}</h1>
 		<p class="work-title">{entry.title}</p>
 
@@ -141,6 +140,18 @@
 				<dt class="slug">platform</dt>
 				<dd>{entry.platform}</dd>
 			</div>
+			{#if entry.discipline}
+				<div>
+					<dt class="slug">Design discipline</dt>
+					<dd>{entry.discipline}</dd>
+				</div>
+			{/if}
+			{#if entry.topic}
+				<div>
+					<dt class="slug">Topic</dt>
+					<dd>{entry.topic}</dd>
+				</div>
+			{/if}
 			{#if creditLine}
 				<div>
 					<dt class="slug">Credits</dt>
@@ -173,6 +184,17 @@
 				</div>
 			{/if}
 		</dl>
+
+		<nav class="crumb" aria-label="Breadcrumb">
+			<Button
+				variant="filled-dark"
+				animation="arrow-left"
+				href="{resolve('/')}{archiveHref().slice(1)}"
+				onclick={back}
+			>
+				Back to the archive
+			</Button>
+		</nav>
 
 		<div class="share">
 			<button
@@ -233,16 +255,6 @@
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			<span class="sr-only" aria-live="polite">{copied ? 'Link copied' : ''}</span>
 		</div>
-		<nav class="crumb" aria-label="Breadcrumb">
-			<Button
-				variant="filled-dark"
-				animation="arrow-left"
-				href="{resolve('/')}{archiveHref().slice(1)}"
-				onclick={back}
-			>
-				Back to the archive
-			</Button>
-		</nav>
 	</aside>
 
 	<section
@@ -300,7 +312,7 @@
 		overflow-y: auto;
 	}
 	.crumb {
-		margin: 36px 0 24px;
+		margin: 36px 0 0;
 	}
 
 	.links dd {
@@ -320,7 +332,8 @@
 
 	h1 {
 		font-family: var(--font-serif);
-		font-size: 32px;
+		font-size: 28px;
+		line-height: 1.15;
 		font-weight: 700;
 		margin: 16px 0 8px;
 	}
@@ -328,7 +341,7 @@
 	.work-title {
 		font-family: var(--font-serif);
 		font-weight: 300;
-		font-size: 18px;
+		font-size: 16px;
 		margin-bottom: 36px;
 	}
 
@@ -356,7 +369,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		margin-top: 35px;
+		margin-top: 24px;
 	}
 
 	.action {
@@ -367,7 +380,7 @@
 		padding: 4px;
 	}
 
-	.action:focus-visible {
+	.action:not([aria-pressed='true']):focus-visible {
 		color: var(--color-teal-darker);
 	}
 
@@ -396,7 +409,7 @@
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.action:hover {
+		.action:not([aria-pressed='true']):hover {
 			color: var(--color-teal-darker);
 		}
 
@@ -508,8 +521,7 @@
 		}
 
 		.crumb {
-			order: -2;
-			margin: 12px 0 16px;
+			margin: 32px 0 0;
 		}
 
 		.gallery {

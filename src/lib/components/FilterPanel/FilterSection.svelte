@@ -15,6 +15,7 @@
 		title,
 		startsOpen = true,
 		count = 0,
+		sheetOpen = $bindable(false),
 		onreset,
 		before,
 		children
@@ -22,6 +23,7 @@
 		title: string;
 		startsOpen?: boolean;
 		count?: number; // selections, shown on the mobile pill
+		sheetOpen?: boolean;
 		onreset?: () => void;
 		before?: Snippet;
 		children?: Snippet;
@@ -29,8 +31,11 @@
 
 	// svelte-ignore state_referenced_locally
 	let open = $state(startsOpen); // desktop accordion; initial only, remounts to reset
-	let sheetOpen: boolean = $derived(isMobile.current && false); // mobile bottom sheet; closes on breakpoint change
 	let trigger: HTMLButtonElement | undefined;
+
+	$effect(() => {
+		if (!isMobile.current) sheetOpen = false;
+	});
 
 	const sheetDuration = $derived(prefersReducedMotion.current ? 0 : SHEET_MS);
 
@@ -78,10 +83,16 @@
 	{#if before}
 		{@render before()}
 	{/if}
+	{#if isMobile.current && onreset}
+		<button type="button" class="reset slug" onclick={onreset}>
+			<Reload size={14} flip />
+			Reset
+		</button>
+	{/if}
 	{#if children}
 		{@render children()}
 	{/if}
-	{#if onreset}
+	{#if !isMobile.current && onreset}
 		<button type="button" class="reset slug" onclick={onreset}>
 			<Reload size={14} flip />
 			Reset
@@ -102,9 +113,6 @@
 		}}
 	>
 		<span class="title all-caps-serif">{title}</span>
-		{#if isMobile.current && count}
-			<span class="count">{count}</span>
-		{/if}
 		<span class="caret" class:closed={!open}>
 			<Caret size={24} />
 		</span>
@@ -214,6 +222,7 @@
 		border-top: var(--border-width) solid var(--color-ink);
 		background: var(--color-bg);
 		color: var(--color-ink);
+		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain; /* stops the page scrolling behind it */
 		pointer-events: auto;
@@ -242,17 +251,13 @@
 			gap: 6px;
 			height: 36px;
 			padding: 0 12px;
-			border: var(--border-width) solid var(--color-ink);
+			border: 0;
+			background: color-mix(in srgb, var(--color-ink) 7%, var(--color-bg));
 			white-space: nowrap;
 		}
 
 		.title {
 			font-size: 14px;
-		}
-
-		.count {
-			font-size: 14px;
-			font-weight: 600;
 		}
 
 		.active .submenu-title {
@@ -269,7 +274,9 @@
 		}
 
 		.reset {
-			padding-block: 10px;
+			margin-top: 0;
+			margin-bottom: 6px;
+			padding-block: 6px;
 		}
 	}
 </style>
