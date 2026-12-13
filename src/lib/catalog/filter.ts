@@ -27,6 +27,7 @@ export function toSummary(entry: Entry): EntrySummary {
 		year: summary.year,
 		award: summary.award,
 		category: summary.category,
+		categoryShortDisplay: summary.categoryShortDisplay ?? null,
 		subcategory: summary.subcategory,
 		discipline: summary.discipline,
 		platform: summary.platform,
@@ -43,6 +44,10 @@ export function toSummary(entry: Entry): EntrySummary {
 
 function matchesList(selected: string[] | undefined, value: string) {
 	return !selected?.length || selected.includes(value);
+}
+
+function categoryLabel(entry: Entry) {
+	return entry.categoryShortDisplay || entry.category;
 }
 
 const WORLDS_BEST = "World's Best";
@@ -70,6 +75,7 @@ function blob(entry: Entry) {
 		entry.title,
 		entry.publication,
 		entry.category,
+		entry.categoryShortDisplay ?? '',
 		entry.subcategory ?? '',
 		entry.topic ?? '',
 		entry.description ?? '',
@@ -90,7 +96,7 @@ export function filterEntries(entries: Entry[], query: Partial<EntryQuery> = {})
 		if (!matchesList(query.platforms, entry.platform)) return false;
 		if (!matchesList(query.organizations, entry.publication)) return false;
 		if (query.topics?.length && (!entry.topic || !query.topics.includes(entry.topic))) return false;
-		if (!matchesList(query.categories, entry.category)) return false;
+		if (!matchesList(query.categories, categoryLabel(entry))) return false;
 		if (query.yearMin != null && entry.year < query.yearMin) return false;
 		if (query.yearMax != null && entry.year > query.yearMax) return false;
 		if (person && !entry.credits.some((credit) => credit.name.toLowerCase().includes(person))) {
@@ -159,7 +165,7 @@ export function buildFacets(entries: Entry[]): Facets {
 		]),
 		organizations: uniqueSorted(entries.map((entry) => entry.publication)),
 		topics: uniqueSorted(entries.map((entry) => entry.topic)),
-		categories: uniqueSorted(entries.map((entry) => entry.category)),
+		categories: uniqueSorted(entries.map(categoryLabel)),
 		yearMin: years.length ? Math.min(...years) : 1986,
 		yearMax: years.length ? Math.max(...years) : new Date().getFullYear()
 	};

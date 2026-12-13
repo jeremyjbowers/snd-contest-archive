@@ -141,6 +141,18 @@
 				<dt class="slug">platform</dt>
 				<dd>{entry.platform}</dd>
 			</div>
+			{#if entry.discipline}
+				<div>
+					<dt class="slug">Design discipline</dt>
+					<dd>{entry.discipline}</dd>
+				</div>
+			{/if}
+			{#if entry.topic}
+				<div>
+					<dt class="slug">Topic</dt>
+					<dd>{entry.topic}</dd>
+				</div>
+			{/if}
 			{#if creditLine}
 				<div>
 					<dt class="slug">Credits</dt>

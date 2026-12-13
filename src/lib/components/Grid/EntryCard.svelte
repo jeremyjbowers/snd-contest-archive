@@ -61,7 +61,9 @@
 				bind:clientWidth={categoryBox}
 				style:--scroll-ms="{categoryScrollMs}ms"
 			>
-				<span bind:clientWidth={categoryText}>{entry.category}</span>
+				<span bind:clientWidth={categoryText}
+					>{entry.categoryShortDisplay || entry.category}</span
+				>
 			</p>
 			<p class="year list-sans">{entry.year}</p>
 		</div>

@@ -32,6 +32,7 @@ function rowToEntry(row: Record<string, string>): Entry {
 		year: Number(row.year),
 		award: row.award,
 		category: row.category,
+		categoryShortDisplay: row.category_short_display || null,
 		subcategory: row.subcategory || null,
 		discipline: row.discipline,
 		platform: row.platform,
