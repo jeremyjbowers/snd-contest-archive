@@ -130,3 +130,110 @@ test('two portfolio classes are not guessed apart', () => {
 	});
 	assert.equal(match, null);
 });
+
+test('a unique source category matches when the parent is blank or wrong', () => {
+	for (const year of [2022, 2023]) {
+		const patch = planEntryCorrection(sheet, {
+			year,
+			category: 'Experimental design',
+			subcategory: null,
+			discipline: 'Other',
+			platform: 'Digital',
+			competition: 'SND digital',
+			sourceParent: '',
+			sourceCategory: '9. Experimental design'
+		});
+		assert.equal(patch?.category, 'Experimental Design');
+		assert.equal(patch?.categoryShortDisplay, 'Experimental Design');
+		assert.equal(patch?.subcategory, 'Experimental design');
+		assert.equal(patch?.designDiscipline, 'experimental');
+		assert.equal(patch?.discipline, 'Experimental');
+		assert.equal(patch?.sheetPlatform, 'digital');
+		assert.equal(patch?.sheetTopic, 'general');
+		assert.equal(patch?.topicDisplay, 'General');
+	}
+
+	const features = planEntryCorrection(sheet, {
+		year: 2023,
+		category: 'Category 2F - Features Section',
+		subcategory: null,
+		discipline: 'News design',
+		platform: 'Print',
+		competition: 'SND print',
+		sourceParent: 'La Nacion SA',
+		sourceCategory: 'Category 2F - Features Section'
+	});
+	assert.equal(features?.sheetCategory, 'Section Design');
+	assert.equal(features?.categoryShortDisplay, 'Section');
+	assert.equal(features?.subcategory, 'Features Section');
+	assert.equal(features?.designDiscipline, 'page_design');
+	assert.equal(features?.discipline, 'News design');
+	assert.equal(features?.sheetPlatform, 'print_newspaper');
+	assert.equal(features?.sheetTopic, 'features_arts');
+	assert.equal(features?.topicDisplay, 'Features & arts');
+});
+
+test('2025 La Presse rows match their sheet lines', () => {
+	const single = planEntryCorrection(sheet, {
+		year: 2025,
+		category: 'Story Page Design',
+		subcategory: null,
+		discipline: 'News design',
+		platform: 'Digital',
+		competition: 'SND integrated',
+		sourceParent: '1. Story Page Design',
+		sourceCategory: '1. Story Page Design',
+		sourcePlatform: 'Digital: Single URL'
+	});
+	assert.equal(single?.sheetCategory, 'Story Page Design');
+	assert.equal(single?.categoryShortDisplay, 'Page Design');
+	assert.equal(single?.subcategory, 'LaPresse: Single URL');
+	assert.equal(single?.designDiscipline, 'page_design');
+	assert.equal(single?.discipline, 'News design');
+	assert.equal(single?.sheetPlatform, 'digital');
+	assert.equal(single?.sheetTopic, 'general');
+	assert.equal(single?.topicDisplay, 'General');
+
+	const multiple = planEntryCorrection(sheet, {
+		year: 2025,
+		category: 'Line of Coverage',
+		subcategory: null,
+		discipline: 'News design',
+		platform: 'Digital',
+		competition: 'SND integrated',
+		sourceParent: '3. Line of Coverage',
+		sourceCategory: '3. Line of Coverage',
+		sourcePlatform: 'Digital: Multiple URLs'
+	});
+	assert.equal(multiple?.sheetCategory, 'Line of Coverage');
+	assert.equal(multiple?.categoryShortDisplay, 'Line of Coverage');
+	assert.equal(multiple?.subcategory, 'LaPresse: Multiple URLs');
+	assert.equal(multiple?.designDiscipline, 'page_design');
+	assert.equal(multiple?.sheetPlatform, 'digital');
+	assert.equal(multiple?.topicDisplay, 'General');
+
+	const printSection = lookupCorrectedCategory(sheet, {
+		year: 2025,
+		competition: 'SND integrated',
+		parent: '1. Story Page Design',
+		category: '1. Story Page Design',
+		platformDetail: 'Print: Single page'
+	});
+	assert.equal(printSection, null);
+});
+
+test('two sheet rows with one source category are left unmatched', () => {
+	const base = sheet.find((row) => row.source_category === '9. Experimental design');
+	assert.ok(base);
+	const rows = [
+		{ ...base!, year: '2023', source_parent_category: 'Parent A', category: 'One' },
+		{ ...base!, year: '2023', source_parent_category: 'Parent B', category: 'Two' }
+	];
+	const match = lookupCorrectedCategory(rows, {
+		year: 2023,
+		competition: 'SND digital',
+		parent: 'Wrong parent',
+		category: '9. Experimental design'
+	});
+	assert.equal(match, null);
+});
