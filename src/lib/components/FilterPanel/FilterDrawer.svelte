@@ -2,6 +2,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade } from 'svelte/transition';
+	import PlusMinus from '../Icons/PlusMinus.svelte';
 	import Reload from '../Icons/Reload.svelte';
 	import CheckboxRow from './CheckboxRow.svelte';
 
@@ -236,7 +237,7 @@
 							aria-label="Clear {title} search"
 							onclick={() => (search = '')}
 						>
-							clear
+							<span class="clear-icon"><PlusMinus size={18} /></span>
 						</button>
 					{/if}
 				</div>
@@ -413,15 +414,22 @@
 		position: absolute;
 		top: var(--border-width);
 		right: var(--border-width);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: calc(36px - 2 * var(--border-width));
 		height: calc(36px - 2 * var(--border-width));
-		padding: 0 10px;
+		padding: 0;
 		color: var(--color-gray-warm);
-		font-size: 14px;
-		font-weight: 300;
 	}
 
 	.clear:hover {
 		color: var(--color-ink);
+	}
+
+	.clear-icon {
+		display: flex;
+		transform: rotate(45deg);
 	}
 
 	.chips {

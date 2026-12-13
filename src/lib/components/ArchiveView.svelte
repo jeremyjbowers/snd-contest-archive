@@ -160,18 +160,22 @@
 		}
 
 		.kicker {
+			flex-direction: row;
+			align-items: flex-start;
+			gap: 0;
 			margin-bottom: 0;
-			padding: 15px 0 15px;
+			padding: 10px 0;
 			border-bottom: var(--border-width) solid var(--color-ink);
 		}
 		.the {
-			font-size: 18px;
+			font-size: 20px;
 		}
 		h1 {
-			font-size: 62px;
+			font-size: 64px;
+			margin-left: -12px;
 		}
 		h1.favorites {
-			font-size: 58px;
+			font-size: 52px;
 		}
 
 		.grid {
