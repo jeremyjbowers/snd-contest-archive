@@ -23,23 +23,23 @@
 	}
 
 	.kicker {
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-light-italic);
 		font-style: italic;
-		font-weight: 300;
+		font-weight: 400;
 		font-size: 20px;
 	}
 
 	h1 {
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-bold);
 		font-size: clamp(48px, 7vw, 72px);
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 0.95;
 		margin: 8px 0 28px;
 	}
 
 	.body {
-		font-family: var(--font-serif);
-		font-weight: 300;
+		font-family: var(--font-serif-light);
+		font-weight: 400;
 		font-size: 18px;
 		line-height: 1.45;
 		max-width: 38em;

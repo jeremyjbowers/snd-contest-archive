@@ -56,7 +56,7 @@
 		margin: 0 0 8px;
 		font-family: var(--font-serif);
 		font-size: 40px;
-		font-weight: 450;
+		font-weight: 400;
 	}
 
 	.slug {

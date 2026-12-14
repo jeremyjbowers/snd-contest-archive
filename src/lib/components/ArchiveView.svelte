@@ -92,17 +92,17 @@
 	}
 
 	.the {
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-light-italic);
 		font-style: italic;
-		font-weight: 300;
+		font-weight: 400;
 		font-size: 20px;
 		line-height: 1;
 	}
 
 	h1 {
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-bold);
 		font-size: clamp(48px, 6vw, 70px);
-		font-weight: 700;
+		font-weight: 400;
 		line-height: 0.9;
 		letter-spacing: -0.05em;
 	}

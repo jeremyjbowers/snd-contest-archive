@@ -61,8 +61,8 @@
 
 	h1 {
 		padding: 0 calc(var(--inset) - var(--filter-inset));
-		font-family: var(--font-serif);
-		font-weight: 700;
+		font-family: var(--font-serif-bold);
+		font-weight: 400;
 		font-size: 40px;
 		line-height: 1;
 	}
@@ -96,8 +96,8 @@
 
 	p {
 		max-width: 33em;
-		font-family: var(--font-serif);
-		font-weight: 300;
+		font-family: var(--font-serif-light);
+		font-weight: 400;
 		font-size: 15px;
 		line-height: 1.2;
 	}
