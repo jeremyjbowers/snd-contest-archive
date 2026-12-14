@@ -331,16 +331,16 @@
 	}
 
 	h1 {
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-bold);
 		font-size: 28px;
 		line-height: 1.15;
-		font-weight: 700;
+		font-weight: 400;
 		margin: 16px 0 8px;
 	}
 
 	.work-title {
-		font-family: var(--font-serif);
-		font-weight: 300;
+		font-family: var(--font-serif-light);
+		font-weight: 400;
 		font-size: 16px;
 		margin-bottom: 36px;
 	}
@@ -359,8 +359,8 @@
 
 	dd {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-weight: 300;
+		font-family: var(--font-serif-light);
+		font-weight: 400;
 		font-size: 15px;
 		max-width: 330px;
 	}

@@ -46,9 +46,9 @@
 
 	.kicker {
 		padding: 0 calc(var(--inset) - var(--filter-inset));
-		font-family: var(--font-serif);
+		font-family: var(--font-serif-light-italic);
 		font-style: italic;
-		font-weight: 300;
+		font-weight: 400;
 		font-size: 20px;
 	}
 
@@ -56,8 +56,8 @@
 		max-width: 12em;
 		margin-top: 8px;
 		padding: 0 calc(var(--inset) - var(--filter-inset));
-		font-family: var(--font-serif);
-		font-weight: 700;
+		font-family: var(--font-serif-bold);
+		font-weight: 400;
 		font-size: clamp(40px, 6vw, 64px);
 		line-height: 0.95;
 	}
@@ -68,8 +68,8 @@
 
 	p {
 		max-width: 36em;
-		font-family: var(--font-serif);
-		font-weight: 300;
+		font-family: var(--font-serif-light);
+		font-weight: 400;
 		font-size: 18px;
 		line-height: 1.4;
 	}

@@ -17,8 +17,11 @@
 	--filter-inset: 10px;
 	--filter-control: 247px;
 	--header-height: 50px;
-	--font-serif: 'Antenna Serif', 'Iowan Old Style', Georgia, serif;
-	--font-sans: 'Antenna 2 VF', 'Helvetica Neue', Helvetica, sans-serif;
+	--font-serif-light: 'Antenna Serif Lt', 'Iowan Old Style', Georgia, serif;
+	--font-serif-light-italic: 'Antenna Serif Lt It', 'Iowan Old Style', Georgia, serif;
+	--font-serif: 'Antenna Serif Reg', 'Iowan Old Style', Georgia, serif;
+	--font-serif-bold: 'Antenna Serif Bd', 'Iowan Old Style', Georgia, serif;
+	--font-sans: 'Antenna 2 VF Variable Reg', 'Helvetica Neue', Helvetica, sans-serif;
 	--shadow-menu: 0 12px 40px rgb(35 35 35 / 0.12);
 }
 
@@ -27,86 +30,4 @@
 		--page-gutter: 16px;
 		--filter-inset: 0px;
 	}
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-Light.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 300;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-LightItalic.woff2') format('woff2');
-	font-style: italic;
-	font-weight: 300;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-Regular.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-Italic.woff2') format('woff2');
-	font-style: italic;
-	font-weight: 400;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-Medium.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-MediumItalic.woff2') format('woff2');
-	font-style: italic;
-	font-weight: 500;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-Bold.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna Serif';
-	src: url('/fonts/AntennaSerif-BoldItalic.woff2') format('woff2');
-	font-style: italic;
-	font-weight: 700;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna 2 VF';
-	src: url('/fonts/Antenna2VF-VariableRegular.woff2') format('woff2');
-	font-style: normal;
-	font-weight: 100 900;
-	font-stretch: 50% 100%;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Antenna 2 VF';
-	src: url('/fonts/Antenna2VF-VariableItalic.woff2') format('woff2');
-	font-style: italic;
-	font-weight: 100 900;
-	font-stretch: 50% 100%;
-	font-display: swap;
 }

@@ -131,18 +131,18 @@ p {
 
 /* Header dropdown links, filter section titles, Search for..., Advanced filters, drawer headings */
 .all-caps-serif {
-	font-family: var(--font-serif);
+	font-family: var(--font-serif-bold);
 	font-size: 16px;
-	font-weight: 700;
+	font-weight: 400;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 }
 
 /* Card publication title */
 .title-serif {
-	font-family: var(--font-serif);
+	font-family: var(--font-serif-bold);
 	font-size: 16px;
-	font-weight: 700;
+	font-weight: 400;
 }
 
 /* Numeric years on cards, YearRange, and detail page */

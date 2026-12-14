@@ -133,7 +133,7 @@
 		margin: 0 0 24px;
 		font-family: var(--font-serif);
 		font-size: 36px;
-		font-weight: 450;
+		font-weight: 400;
 	}
 
 	form {

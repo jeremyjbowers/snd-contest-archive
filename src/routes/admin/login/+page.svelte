@@ -48,7 +48,7 @@
 		margin: 0 0 12px;
 		font-family: var(--font-serif);
 		font-size: 40px;
-		font-weight: 450;
+		font-weight: 400;
 		line-height: 1.05;
 	}
 
