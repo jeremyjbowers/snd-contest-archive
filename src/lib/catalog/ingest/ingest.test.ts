@@ -16,6 +16,7 @@ import {
 	combineRecords,
 	isUploadName,
 	mergeRecords,
+	settlePublication,
 	toEntry,
 	uniqueAssets,
 	type SubmissionRecord
@@ -23,6 +24,43 @@ import {
 
 const SECRET_EMAIL = 'secret-entrant@example.com';
 const SECRET_PASSWORD = 'hunter2-do-not-store';
+
+test('a URL in publication is not an organization name', () => {
+	const flickr =
+		'https://www.flickr.com/photos/193680889@N02/55088074908/in/album-72177720331937096';
+	const centro = fromAwardForceRows(
+		[
+			{
+				'Entry ID': 32332,
+				Entry: 'Panorama Sonoro de México',
+				Season: 2025,
+				'Parent category': '1. Story Page Design',
+				Category: '1a. Politics',
+				Tags: 'Gold',
+				Publication: flickr,
+				'Company publication': 'Centro',
+				'Entry status': 'Submitted',
+				'Moderation status': 'approved'
+			}
+		],
+		'award-force:2025.xlsx'
+	).records[0];
+	assert.equal(centro?.publication, 'Centro');
+	assert.equal(centro?.url, flickr);
+
+	const project = 'https://sergiosainz.github.io/saborea-la-historia/';
+	const kept = settlePublication(project, 'Centro', project);
+	assert.equal(kept.publication, 'Centro');
+	assert.equal(kept.url, project);
+
+	const aftonbladet = settlePublication(
+		'Aftonbladet  (https://www.aftonbladet.se/)',
+		'Anna Thurfjell Design ApS',
+		'https://youtu.be/MVEroWN13mA'
+	);
+	assert.equal(aftonbladet.publication, 'Aftonbladet');
+	assert.equal(aftonbladet.url, 'https://youtu.be/MVEroWN13mA');
+});
 
 test('award ranking keeps every honor and leads with the capstone', () => {
 	assert.deepEqual(parseAwards(["World's Best Designed", 'Gold']), ["World's Best", 'Gold']);

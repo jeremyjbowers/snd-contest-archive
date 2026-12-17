@@ -122,12 +122,45 @@ export function finishRecord(
 			: partial.awards.length
 				? 'award-force'
 				: null);
-	return {
+	const settled = settlePublication(partial.publication, partial.companyPublication, partial.url);
+	const record = {
 		...partial,
+		publication: settled.publication,
+		url: settled.url,
 		sources,
-		judgedBy,
-		blockReason: blockReason(partial, judgedBy)
+		judgedBy
 	};
+	return {
+		...record,
+		blockReason: blockReason(record, judgedBy)
+	};
+}
+
+/**
+ * A URL is not an organization. A publication that is only a link uses the
+ * company name, and that link becomes the work URL when none was stored.
+ * A name with a parenthetical homepage keeps the name.
+ */
+export function settlePublication(
+	publication: string,
+	company: string | null,
+	url: string | null
+): { publication: string; url: string | null } {
+	const raw = publication.trim();
+	const companyName = (company ?? '').trim();
+	if (isHttpUrl(raw)) {
+		const name = companyName && !isHttpUrl(companyName) ? companyName : '';
+		return { publication: name, url: url?.trim() || raw };
+	}
+	const named = raw
+		.replace(/\s*\(\s*https?:\/\/[^)]+\)\s*/gi, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return { publication: named, url };
+}
+
+function isHttpUrl(value: string): boolean {
+	return /^https?:\/\/\S+$/i.test(value.trim());
 }
 
 function blockReason(
